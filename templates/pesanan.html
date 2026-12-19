@@ -1,0 +1,73 @@
+{% extends "base.html" %}{% block title %}Detail Pesanan{% endblock %}
+{% block content %}
+<a class="back" href="/profil?tab=pesanan">← Pesanan Saya</a>
+<section class="formcard wide">
+  <div class="row spread"><h1>Detail Pesanan</h1>
+    <span class="state {{ o.state }}">{{ o.label }}</span></div>
+  <div class="meta">Invoice <b>{{ o.invoice }}</b> · {{ o.tanggal|wib }}</div>
+
+  <ol class="steps">
+    <li class="done"><span>🛒</span><div><b>Pesanan dibuat</b><small>{{ o.tanggal|wib }}</small></div></li>
+    {% if o.state in ('CANCELLED','EXPIRED') %}
+    <li class="bad"><span>{{ '❌' if o.state=='CANCELLED' else '⏰' }}</span>
+      <div><b>{{ 'Pesanan dibatalkan' if o.state=='CANCELLED' else 'Pesanan kedaluwarsa' }}</b>
+      <small>Stok sudah dilepas kembali. Silakan pesan ulang bila masih mau.</small></div></li>
+    {% else %}
+    <li class="{{ 'done' if o.state in ('PAID','COMPLETED') else 'now' }}"><span>💳</span>
+      <div><b>Menunggu pembayaran</b>
+      <small>{% if o.state == 'WAITING_PAYMENT' %}Bayar persis {{ o.unik|rupiah }} sebelum {{ o.expires|wib }}{% else %}Pembayaran diterima{% endif %}</small></div></li>
+    <li class="{{ 'done' if o.state in ('PAID','COMPLETED') else '' }}"><span>✅</span>
+      <div><b>Lunas</b><small>{% if bayar %}{{ bayar.created_at|wib }} · {{ bayar.amount|rupiah }}{% else %}Menunggu deteksi pembayaran{% endif %}</small></div></li>
+    <li class="{{ 'done' if terkirim else '' }}"><span>📦</span>
+      <div><b>Produk terkirim</b>
+      <small>{% if terkirim %}Sudah masuk <a href="/profil?tab=produk">Produk Saya</a>{% else %}Otomatis sesudah lunas{% endif %}</small></div></li>
+    {% endif %}
+  </ol>
+
+  <h2>Rincian</h2>
+  {% for it in o.rincian %}
+  <div class="row spread"><span>{{ it.product.name }} × {{ it.qty }}</span>
+    <b>{{ (it.unit_price * it.qty)|rupiah }}</b></div>
+  {% endfor %}
+  <div class="row spread"><span class="meta">Metode pembayaran</span><b>{{ o.metode }}</b></div>
+  <div class="row spread"><span class="meta">Nominal unik (yang dibayar)</span><b>{{ o.unik|rupiah }}</b></div>
+  <div class="row spread total"><span>Total</span><b>{{ o.total|rupiah }}</b></div>
+
+  {% if terkirim %}
+  <h2>Produk Terkirim</h2>
+  <p class="sub">📦 Produk ini juga tersimpan di <a href="/profil?tab=produk"><b>Produk Saya</b></a>.</p>
+  {% for t in terkirim %}
+  <div class="akunbox"><b>{{ t.nama }}</b>
+    {% if t.wa_url %}<div class="row"><a class="btn wa sm" href="{{ t.wa_url }}" target="_blank" rel="noopener">💬 Kirim ke WhatsApp Saya</a></div>{% endif %}
+    {% for l in t.lines %}
+    <div class="akunline"><span class="akunlabel">{{ l.label }}</span><code>{{ l.nilai }}</code>
+      <button class="btn ghost sm" type="button" data-copy="{{ l.nilai }}">Salin</button></div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <div class="row" style="margin-top:18px">
+    {% if o.state == 'WAITING_PAYMENT' %}
+    <a class="btn gold big grow" href="/bayar/{{ o.invoice }}">Lanjut Bayar</a>
+    <form class="batalform" data-invoice="{{ o.invoice }}" method="post" action="/pesanan/{{ o.invoice }}/batal">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn danger big">Batalkan Pesanan</button>
+    </form>
+    {% elif o.state in ('PAID','COMPLETED') %}
+    <a class="btn gold big grow" href="/profil?tab=produk">Lihat Produk Saya</a>
+    <a class="btn ghost big" href="https://t.me/{{ cs_telegram }}">Klaim Garansi</a>
+    {% else %}
+    <a class="btn gold big grow" href="/">Pesan Ulang dari Katalog</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block script %}
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.getAttribute('data-copy')); } catch (e) {}
+  toast('Tersalin ✓');
+}));
+</script>
+{% endblock %}

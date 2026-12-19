@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login Admin — Excellent Store</title>
+<link rel="stylesheet" href="/static/style.css?v=20261217j">
+<link rel="stylesheet" href="/static/admin.css?v=20261217a">
+</head><body class="adminbody loginbody">
+<main class="adminlogin">
+  <div class="adminbrand center"><span class="mark">E</span><div><b>Excellent Store</b><small>Panel Admin</small></div></div>
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Username</label>
+    <input name="username" value="{{ username }}" autocomplete="username" required>
+    <label>Kata Sandi</label>
+    <input name="password" type="password" autocomplete="current-password" required autofocus>
+    <button class="btn gold big full">Masuk Panel Admin</button>
+  </form>
+  <p class="sub center"><a href="/">← Kembali ke toko</a></p>
+</main>
+</body></html>

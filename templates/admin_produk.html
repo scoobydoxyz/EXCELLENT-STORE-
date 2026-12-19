@@ -1,0 +1,14 @@
+{% extends "admin_base.html" %}{% block title %}Produk{% endblock %}{% block heading %}📦 Produk{% endblock %}
+{% block content %}
+<div class="admintable">
+  <div class="athead"><span>Produk</span><span>Harga</span><span>Stok Tampil</span><span>Terjual</span><span>Status</span></div>
+  {% for p in products %}
+  <div class="atrow">
+    <span><b>{{ p.name }}</b></span><span>{{ p.price|rupiah }}</span>
+    <span>{{ stok[p.id] }}</span><span>{{ p.sold_seq or 0 }}</span>
+    <span>{{ 'Aktif' if p.active else 'Nonaktif' }}</span>
+  </div>
+  {% else %}<p class="sub">Belum ada produk.</p>{% endfor %}
+</div>
+<p class="sub">Produk dibuat dan diatur dari bot toko atau halaman Produk Supplier. Logo diatur di menu Logo Produk.</p>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "admin_base.html" %}{% block title %}Voucher{% endblock %}{% block heading %}🎟 Voucher{% endblock %}
+{% block content %}
+<section class="formcard"><h2>Buat Kode Voucher</h2>
+<form method="post">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="aksi" value="buat">
+<label>Kode <input name="code" required style="text-transform:uppercase" placeholder="HEMAT10"></label>
+<label>Jenis <select name="kind"><option value="persen">Persen %</option><option value="nominal">Nominal Rp</option></select></label>
+<label>Nilai <input name="value" type="number" min="1" required></label>
+<label>Berlaku <select name="product_id"><option value="">Semua produk</option>{% for pr in produk %}<option value="{{ pr.id }}">{{ pr.name }}</option>{% endfor %}</select></label>
+<label>Batas kuota (0 = tanpa batas) <input name="quota" type="number" min="0" value="0"></label>
+<label>Masa berlaku (opsional) <input name="expires_at" type="datetime-local"></label>
+<label><input type="checkbox" name="active" checked> Aktif</label>
+<button class="btn gold">Buat Voucher</button></form></section>
+<section class="formcard"><h2>Daftar Voucher</h2>
+{% for v in vouchers %}<div class="row spread"><div><b>{{ v.code }}</b>
+<div class="meta">{{ v.value }}{{ '%' if v.kind=='persen' else ' Rp' }} · {{ 'Semua produk' if not v.product_id else 'Produk tertentu' }} · Terpakai {{ v.terpakai }}{% if v.quota %}/{{ v.quota }}{% endif %}{% if v.expires_at %} · s.d. {{ v.expires_at }}{% endif %} · {{ 'Aktif' if v.active else 'Nonaktif' }}</div></div>
+<form method="post" style="display:flex;gap:6px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ v.id }}">
+<button class="btn ghost sm" name="aksi" value="toggle">{{ 'Nonaktifkan' if v.active else 'Aktifkan' }}</button>
+<button class="btn ghost sm" name="aksi" value="hapus">Hapus</button></form></div>
+{% else %}<p>Belum ada voucher.</p>{% endfor %}</section>
+{% endblock %}

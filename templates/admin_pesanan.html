@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}{% block title %}Pesanan{% endblock %}{% block heading %}🧾 Pesanan{% endblock %}
+{% block content %}
+<nav class="tabsnav">
+  <a class="chip {{ 'on' if not status }}" href="/excrilz/pesanan">Semua</a>
+  <a class="chip {{ 'on' if status == 'WAITING_PAYMENT' }}" href="/excrilz/pesanan?status=WAITING_PAYMENT">Menunggu Bayar</a>
+  <a class="chip {{ 'on' if status == 'COMPLETED' }}" href="/excrilz/pesanan?status=COMPLETED">Selesai</a>
+  <a class="chip {{ 'on' if status == 'CANCELLED' }}" href="/excrilz/pesanan?status=CANCELLED">Batal</a>
+</nav>
+<div class="admintable">
+  <div class="athead"><span>Invoice</span><span>Status</span><span>Total</span><span>Metode</span><span>Aksi</span></div>
+  {% for o in orders %}
+  <div class="atrow">
+    <span><b>{{ o.invoice_no }}</b></span><span>{{ o.state }}</span>
+    <span>{{ o.total|rupiah }}</span><span>{{ o.pay_method or '-' }}</span>
+    <span>{% if o.state == 'WAITING_PAYMENT' %}
+      <form method="post" action="/excrilz/order/{{ o.invoice_no }}/lunas">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn gold sm">Tandai Lunas</button></form>{% endif %}</span>
+  </div>
+  {% else %}<p class="sub">Tidak ada pesanan.</p>{% endfor %}
+</div>
+{% endblock %}

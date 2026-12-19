@@ -1,0 +1,23 @@
+{% extends "admin_base.html" %}{% block title %}Logo Produk{% endblock %}{% block heading %}🖼 Logo Produk{% endblock %}
+{% block content %}
+<p class="sub">Unggah logo tiap produk (png, jpg, webp, svg aman — maks 2 MB).
+Logo unggahan tampil di katalog, detail, dan keranjang, menggantikan logo bawaan.
+File tersimpan di server toko dan dipertahankan saat update.</p>
+{% for p in products %}
+<div class="line logoline">
+  <span class="thumb sm" style="--c:{{ brand(p.name).color }}">{{ logo_produk(p) }}</span>
+  <div class="grow"><b>{{ p.name }}</b>
+    <div class="meta">{{ 'Logo unggahan: ' ~ logos[p.id] if logos.get(p.id) else 'Masih logo bawaan (nama aplikasi / huruf)' }}</div>
+    <form method="post" action="/excrilz/logo/{{ p.id }}" enctype="multipart/form-data" class="row"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp,.svg" required>
+      <button class="btn gold sm">{{ 'Ganti Logo' if logos.get(p.id) else 'Unggah Logo' }}</button>
+    </form>
+  </div>
+  {% if logos.get(p.id) %}
+  <form method="post" action="/excrilz/logo/{{ p.id }}/hapus"
+        onsubmit="return confirm('Hapus logo unggahan produk ini?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn ghost sm">Hapus</button></form>
+  {% endif %}
+</div>
+{% else %}<div class="empty"><span>🖼</span><p>Tidak ada produk di database bot.</p></div>{% endfor %}
+{% endblock %}

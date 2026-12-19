@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Admin{% endblock %} — Excellent Store</title>
+<link rel="stylesheet" href="/static/style.css?v=20261219b6">
+<link rel="stylesheet" href="/static/admin.css?v=20261219b7">
+</head><body class="adminbody">
+<div class="adminoverlay" id="adminOverlay"
+  onclick="document.getElementById('adminSide').classList.remove('open');this.classList.remove('show')"></div>
+<aside class="adminside" id="adminSide">
+  <button class="iconbtn drawerclose" aria-label="Tutup menu"
+    onclick="document.getElementById('adminSide').classList.remove('open');document.getElementById('adminOverlay').classList.remove('show')">✕ Tutup</button>
+  <div class="adminbrand"><span class="mark">E</span><div><b>Excellent Store</b><small>Panel Admin</small></div></div>
+  <nav>
+    <a href="/excrilz/dashboard" class="{{ 'on' if request.path == '/excrilz/dashboard' }}">🏠 Home</a>
+    <div class="adminnavlabel">Jualan Excellent Store</div>
+    <a href="/excrilz/pesanan" class="{{ 'on' if request.path == '/excrilz/pesanan' }}">🧾 Pesanan</a>
+    <a href="/excrilz/siap-jual" class="{{ 'on' if request.path == '/excrilz/siap-jual' }}">✅ Produk Siap Jual</a>
+    <a href="/excrilz/produk" class="{{ 'on' if request.path == '/excrilz/produk' }}">📦 Produk Toko</a>
+    <a href="/excrilz/voucher" class="{{ 'on' if request.path == '/excrilz/voucher' }}">🎟 Voucher</a>
+    <a href="/excrilz/logo" class="{{ 'on' if request.path == '/excrilz/logo' }}">🖼 Logo Produk</a>
+    <div class="adminnavlabel">Pengelolaan Supplier</div>
+    <a href="/excrilz/suppliers" class="{{ 'on' if request.path == '/excrilz/suppliers' }}">🏭 Daftar Supplier</a>
+    <a href="/excrilz/supplier" class="{{ 'on' if request.path == '/excrilz/supplier' }}">🗂 Sortir Produk Supplier</a>
+    <a href="/excrilz/perbandingan" class="{{ 'on' if request.path == '/excrilz/perbandingan' }}">⚖️ Perbandingan Harga</a>
+    <a href="/excrilz/pengaturan" class="{{ 'on' if request.path == '/excrilz/pengaturan' }}">⚙️ Pengaturan</a>
+    <a href="/">🏪 Lihat Toko</a>
+    <a href="/excrilz/keluar">🚪 Keluar</a>
+  </nav>
+</aside>
+<div class="adminmain">
+  <header class="admintop">
+    <button class="iconbtn" onclick="document.getElementById('adminSide').classList.toggle('open');document.getElementById('adminOverlay').classList.toggle('show')" aria-label="Menu admin">☰</button>
+    <button class="iconbtn backbtn" onclick="history.length>1?history.back():location.href='/excrilz/dashboard'" aria-label="Kembali">← Kembali</button>
+    <b>{% block heading %}Admin{% endblock %}</b>
+  </header>
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block content %}{% endblock %}
+</div>
+</body></html>

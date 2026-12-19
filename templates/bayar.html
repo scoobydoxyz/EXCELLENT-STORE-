@@ -1,74 +1,161 @@
-{% extends "base.html" %}
-{% block title %}Pembayaran {{ order.invoice_no }}{% endblock %}
+{% extends "base.html" %}{% block title %}Pembayaran{% endblock %}
 {% block content %}
-<h2 style="margin:16px 0">⭐ Pembayaran</h2>
-<p>🧾 Invoice: <code>{{ order.invoice_no }}</code></p>
-<div class="paybox">
-  <div>Total Bayar</div>
-  <div class="amount">{{ inv.unique_amount|rupiah }}</div>
-  <div class="countdown">⏳ Berlaku <span id="cd"></span></div>
+<a class="back" href="/pesanan/{{ order.invoice_no }}">← Kembali ke Detail Pesanan</a>
+<section class="formcard wide center">
+  <h1>{{ t('pembayaran') }}</h1>
+  <p class="sub inv">Invoice {{ order.invoice_no }}</p>
+  <div class="pricebig">{{ amount|rupiah }}</div>
+  {% if order.state == 'CANCELLED' %}
+  <p class="demo-note">❌ Pesanan ini sudah dibatalkan, jangan dibayar.
+     <a href="/">Pesan ulang dari katalog</a> ya.</p>
+  {% elif kedaluwarsa %}
+  <p class="demo-note">⏰ Invoice ini sudah kedaluwarsa, jangan dibayar.
+     <a href="/">Pesan ulang dari katalog</a> ya.</p>
+  {% else %}
+  <p>Bayar <b>persis</b> nominal di atas.
+     <button class="btn ghost sm" type="button" data-copy="{{ amount }}">{{ t('salin_nominal') }}</button><br>
+     Sisa waktu <b id="countdown" aria-live="off">--:--</b>{% if order.expires_at %}<br>
+     <span class="meta">Berlaku sampai {{ order.expires_at|wib }}</span>{% endif %}</p>
+
+  <nav class="paytabs" aria-label="Metode pembayaran">
+    {% for m in methods %}
+    <a class="paytab {{ 'on' if method == m.code }}" href="/bayar/{{ order.invoice_no }}?method={{ m.code }}"><span>{{ m.nama }}</span></a>
+    {% endfor %}
+  </nav>
 
   {% if method == 'qris' %}
-    <p style="margin-top:8px">🔍 Scan QR di bawah (nominal sudah terkunci)</p>
-    <div id="qr"></div>
-    <p class="countdown">Bisa pakai DANA, GoPay, ShopeePay, m-banking apa pun</p>
-  {% elif method == 'transfer' %}
-    <p style="margin:8px 0">💳 Transfer <b>PERSIS</b> sesuai nominal ke salah satu:</p>
-    {% for a in accounts %}
-    <div class="acct"><b>{{ a.nama }}</b><code>{{ a.nomor }}</code><small>({{ a.pemilik }})</small></div>
-    {% endfor %}
-  {% elif method == 'binance' %}
-    <p style="margin:8px 0">🟡 Kirim <b>USDT</b> ke wallet berikut:</p>
-    <div class="acct"><b>Jumlah: {{ usdt }} USDT</b><code style="word-break:break-all">{{ wallet }}</code><small>Network: {{ network }} • Rate: 1 USDT = {{ rate|rupiah }}</small></div>
+    {% if qris_ready %}
+    <figure class="qris-imgwrap">
+      <div class="qris-skeleton" id="qrisSkeleton"><span>Menyiapkan QRIS…</span></div>
+      <img class="qris-img" id="qrisImg" src="/bayar/{{ order.invoice_no }}/qris.jpg"
+           title="Ketuk untuk memperbesar" onclick="bukaQrisBesar()"
+           alt="QRIS {{ merchant }} {{ amount|rupiah }} — scan dengan e-wallet / m-banking apa pun"
+           width="900" height="1267" loading="eager" fetchpriority="high"
+           onload="document.getElementById('qrisSkeleton').style.display='none'"
+           onerror="document.getElementById('qrisSkeleton').innerHTML='<span>QRIS gagal dimuat, muat ulang halaman ya.</span>'">
+      <figcaption class="sub">Scan dengan e-wallet / m-banking apa pun ·
+        Invoice {{ order.invoice_no }}</figcaption>
+    </figure>
+    <div class="row center">
+      <button class="btn ghost big" type="button" onclick="bukaQrisBesar()">{{ t('lihat_besar') }}</button>
+      <a class="btn gold big" href="/bayar/{{ order.invoice_no }}/qris.png?unduh=1"
+         download="qris-{{ order.invoice_no }}.png">{{ t('unduh_qris') }}</a>
+    </div>
+    <div class="qris-lightbox" id="qrisLightbox" hidden role="dialog" aria-label="QRIS layar penuh"
+         onclick="if(event.target===this)tutupQrisBesar()">
+      <button class="qris-lightbox-x" type="button" onclick="tutupQrisBesar()" aria-label="Tutup">✕</button>
+      <img src="/bayar/{{ order.invoice_no }}/qris.png" alt="QRIS {{ merchant }} {{ amount|rupiah }}">
+      <p>Scan QRIS ini · {{ amount|rupiah }} · Invoice {{ order.invoice_no }}</p>
+    </div>
+    <p class="sub">Unduh gambarnya lalu scan dari galeri di aplikasi pembayaranmu,
+       atau scan langsung dari layar ini pakai HP lain.</p>
+    {% elif demo %}
+    <div class="demo-note">Mode demo: QRIS belum bisa dirender. Pakai tombol simulasi di bawah.</div>
+    {% else %}
+    <p>QRIS belum diatur penjual. Coba tab EWALLET/BANK atau hubungi
+       <a href="https://t.me/{{ cs_telegram }}">Chat Penjual</a>.</p>
+    {% endif %}
+  {% else %}
+    <div class="accounts">
+      {% for a in accounts %}
+      <div class="account">
+        <div class="acc-head">{% if pay_logo(a.nama) %}<img class="paylogo" src="{{ pay_logo(a.nama) }}" alt="{{ a.nama }}">{% endif %}
+          <div class="acc-label">{{ a.nama }}{% if a.jenis %} <small class="meta">· {{ a.jenis }}</small>{% endif %}</div></div>
+        <div class="acc-number">{{ a.nomor }}</div>
+        {% if a.pemilik %}<div class="acc-owner">({{ a.pemilik }})</div>{% endif %}
+        {% if a.catatan %}<div class="meta acc-note">{{ a.catatan }}</div>{% endif %}
+        <button class="btn gold sm" type="button" data-copy="{{ a.nomor }}">{{ t('salin_nomor') }}</button>
+      </div>
+      {% else %}
+      <p>Rekening/e-wallet belum diatur penjual. Coba tab QRIS atau hubungi
+         <a href="https://t.me/{{ cs_telegram }}">Chat Penjual</a>.</p>
+      {% endfor %}
+    </div>
+    <p class="sub">Transfer <b>persis {{ amount|rupiah }}</b> (sudah termasuk kode unik)
+       agar pembayaran terdeteksi otomatis.</p>
   {% endif %}
 
-  <p class="mt"><span class="spin"></span> <span id="stxt">Menunggu pembayaran...</span></p>
   {% if demo %}
-  <form id="demoform" class="mt">
-    <button class="btn ghost block" type="submit">🧪 Simulasikan Pembayaran (demo)</button>
-  </form>
+  <div class="demo-note">Mode demo: pembayaran asli tidak berjalan di sini.</div>
+  <button class="btn gold big" onclick="demoBayar('{{ order.invoice_no }}')">Simulasi Bayar (Demo)</button>
   {% endif %}
-</div>
-<p class="center" style="color:var(--muted);font-size:12px">Jangan tutup halaman ini. Produk otomatis tampil setelah pembayaran terdeteksi.</p>
+  <p class="sub" id="statusTxt" role="status">Menunggu pembayaran… halaman ini mengecek otomatis.</p>
+  <div class="row center cekbayar-row">
+    <button class="btn gold big cekbayar-btn" type="button" id="cekBayarBtn" onclick="cekPembayaranManual()">🔄 Cek Pembayaran</button>
+  </div>
+  <div class="row center bayar-actions">
+    <a class="btn ghost" href="/pesanan/{{ order.invoice_no }}">Detail Pesanan</a>
+    <form class="batalform" data-invoice="{{ order.invoice_no }}" method="post" action="/pesanan/{{ order.invoice_no }}/batal">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn danger">Batalkan Pesanan</button>
+    </form>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}
-{% block scripts %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+{% block script %}
 <script>
-{% if method == 'qris' %}
-new QRCode(document.getElementById('qr'), { text: {{ qris_str|tojson }}, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
-{% endif %}
-// countdown
-const expMin = {{ exp_min }};
-const endAt = Date.now() + expMin * 60 * 1000;
+const batasAkhir = Date.now() + {{ sisa }} * 1000;
+const cd = document.getElementById('countdown');
 function tick(){
-  const s = Math.max(0, Math.floor((endAt - Date.now())/1000));
-  document.getElementById('cd').textContent =
-    String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  if (!cd) return;
+  const sisa = Math.max(0, Math.round((batasAkhir - Date.now()) / 1000));
+  cd.textContent = String(Math.floor(sisa/60)).padStart(2,'0') + ':' +
+                   String(sisa%60).padStart(2,'0');
+  if (sisa <= 0) { clearInterval(cdTimer); location.reload(); }
 }
-setInterval(tick, 1000); tick();
-// polling status tiap 5 detik
-async function poll(){
+const cdTimer = setInterval(tick, 1000); tick();
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const teks = b.getAttribute('data-copy');
+  try { await navigator.clipboard.writeText(teks); }
+  catch (e) { const t = document.createElement('textarea'); t.value = teks;
+    document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  const lama = b.textContent; b.textContent = 'Tersalin ✓';
+  setTimeout(() => b.textContent = lama, 1600);
+}));
+function bukaQrisBesar(){ const lb=document.getElementById('qrisLightbox');
+  if(lb){ lb.hidden=false; document.body.style.overflow='hidden'; } }
+function tutupQrisBesar(){ const lb=document.getElementById('qrisLightbox');
+  if(lb){ lb.hidden=true; document.body.style.overflow=''; } }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') tutupQrisBesar(); });
+async function cekPembayaranManual(){
+  const btn=document.getElementById('cekBayarBtn'), txt=document.getElementById('statusTxt');
+  btn.disabled=true; const lama=btn.textContent; btn.textContent='Mengecek…';
   try {
-    const r = await fetch("{{ url_for('api_status', invoice=order.invoice_no) }}");
-    const j = await r.json();
-    if (j.ok && (j.state === 'PAID' || j.state === 'COMPLETED')) {
-      location.href = "{{ url_for('sukses', invoice=order.invoice_no) }}";
-      return;
-    }
-    if (j.ok && j.state === 'EXPIRED') {
-      document.getElementById('stxt').textContent = '❌ Pesanan kedaluwarsa. Silakan buat order baru.';
-      return;
-    }
-  } catch(e) {}
-  setTimeout(poll, 5000);
+    const r=await fetch('/api/order/{{ order.invoice_no }}/status');
+    const d=r.ok ? await r.json() : null;
+    if(d && (d.state==='PAID'||d.state==='COMPLETED')){ location.href='/profil?tab=produk'; return; }
+    if(d && (d.state==='EXPIRED'||d.state==='CANCELLED')){ location.reload(); return; }
+    txt.textContent='Pembayaran belum terdeteksi. Bila sudah bayar, tunggu ±30 detik lalu cek lagi — pastikan nominal persis {{ amount|rupiah }}.';
+  } catch(e){ txt.textContent='Gagal mengecek (jaringan). Coba lagi ya.'; }
+  btn.disabled=false; btn.textContent=lama;
 }
-poll();
-{% if demo %}
-document.getElementById('demoform').addEventListener('submit', async e => {
-  e.preventDefault();
-  await fetch("{{ url_for('demo_bayar', invoice=order.invoice_no) }}", {method:'POST'});
-  poll();
-});
-{% endif %}
+async function demoBayar(inv){ const r = await fetch('/api/demo/bayar/'+inv, {method:'POST'});
+  if (r.ok) location.href = '/profil?tab=produk'; }
+// Polling status hemat: 5 dtk, melambat ke 15 dtk, berhenti saat tab
+// tersembunyi / kedaluwarsa / sudah lunas.
+let jeda = 5000, pollTimer = null;
+async function cekStatus(){
+  if (document.hidden) { jadwal(); return; }
+  try {
+    const r = await fetch('/api/order/{{ order.invoice_no }}/status');
+    if (r.ok) {
+      const d = await r.json();
+      if (d.state === 'PAID' || d.state === 'COMPLETED') {
+        location.href = '/profil?tab=produk'; return;
+      }
+      if (d.state === 'EXPIRED' || d.state === 'CANCELLED') {
+        document.getElementById('statusTxt').textContent = d.state === 'CANCELLED'
+          ? 'Pesanan dibatalkan. Silakan pesan ulang bila masih mau.'
+          : 'Invoice kedaluwarsa. Silakan pesan ulang.';
+        return;
+      }
+    }
+  } catch (e) { /* jaringan putus sesaat, coba lagi */ }
+  jeda = Math.min(jeda + 2500, 15000);
+  jadwal();
+}
+function jadwal(){ pollTimer = setTimeout(cekStatus, jeda); }
+{% if not kedaluwarsa and order.state != 'CANCELLED' %}jadwal();{% endif %}
 </script>
 {% endblock %}

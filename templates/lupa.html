@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Lupa Kata Sandi{% endblock %}
+{% block content %}
+<section class="formcard"><h1>Lupa Kata Sandi</h1>
+<p class="sub">Masukkan Gmail akunmu, kode OTP reset dikirim ke Gmail tersebut.</p>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Gmail<input name="email" type="email" required autocomplete="email" placeholder="nama@gmail.com"></label>
+<button class="btn gold big full">Kirim Kode OTP</button></form>
+<p><a href="/masuk">← Kembali masuk</a></p></section>
+{% endblock %}

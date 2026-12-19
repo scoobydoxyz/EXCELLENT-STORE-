@@ -1,0 +1,45 @@
+{% extends "admin_base.html" %}{% block title %}Ringkasan{% endblock %}{% block heading %}📊 Ringkasan{% endblock %}
+{% block content %}
+{% if stok_bermasalah %}<div class="warnbox">⚠️ {{ stok_bermasalah }} produk siap jual stoknya bermasalah. <a href="/excrilz/siap-jual">Lihat Produk Siap Jual</a></div>{% endif %}
+
+<section class="statgrid">
+  <div class="statcard gold balancecard"><span>💰 Saldo ProdSeller
+      <span class="badge on">aktif</span></span>
+    <b class="balancebig">{% if balance %}${{ '%.2f'|format(balance.balance or 0) }}{% else %}—{% endif %}</b>
+    <small>{% if balance %}Membership {{ balance.membership or '-' }} · kurs {{ kurs|rupiah }}/USD
+      {% if last_sync %}· sinkron {{ last_sync_wib }} WIB{% endif %}
+      {% else %}{{ balance_error }}{% endif %}</small>
+    {% if saldo_rendah %}<div class="balwarn">⚠️ Saldo rendah, di bawah {{ saldo_min }} USDT. Top-up di ProdSeller agar produk modal besar bisa dibeli.</div>{% endif %}
+    <form method="post" action="/excrilz/suppliers" class="balactions">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="aksi" value="sinkron">
+      <input type="hidden" name="slug" value="prodseller">
+      <button class="btn gold">🔄 Sinkron Saldo &amp; Katalog</button>
+    </form></div>
+  <div class="statcard"><span>Kurs aktif</span><b>{{ kurs|rupiah }}</b>
+    <small>{{ 'otomatis USDT/IDR' if kurs_mode == 'auto' else 'manual' }}{% if kurs_updated %} · {{ kurs_updated_wib }} WIB{% endif %}</small></div>
+  <div class="statcard"><span>Produk siap jual</span><b>{{ supplier_aktif }}</b>
+    <small><a href="/excrilz/siap-jual">Buka daftar</a></small></div>
+  <div class="statcard"><span>Belum disortir</span><b>{{ belum_disortir }}</b>
+    <small><a href="/excrilz/supplier?f=nonaktif">Sortir sekarang</a></small></div>
+  <div class="statcard"><span>Penjualan selesai</span><b>{{ penjualan|rupiah }}</b>
+    <small>{{ total_order }} pesanan · {{ menunggu }} menunggu bayar</small></div>
+  <div class="statcard"><span>Status sinkron</span>
+    <b style="font-size:16px">{% if last_sync %}{{ last_sync_wib }} WIB{% else %}belum{% endif %}</b>
+    <small><a href="/excrilz/suppliers">Daftar supplier</a></small></div>
+</section>
+
+<section class="formcard flush">
+  <h2>Jalan Pintas Sortir</h2>
+  <div class="shortcutgrid">
+    <a class="btn gold" href="/excrilz/supplier">🗂 Sortir Produk Supplier</a>
+    <a class="btn gold" href="/excrilz/siap-jual">✅ Produk Siap Jual</a>
+    <a class="btn ghost" href="/excrilz/suppliers">🏭 Daftar Supplier</a>
+    <a class="btn ghost" href="/excrilz/perbandingan">⚖️ Perbandingan Harga</a>
+  </div>
+  {% if kurs_sumber %}<p class="sub">{{ kurs_sumber }}</p>{% endif %}
+  {% if kurs_status and kurs_status != 'otomatis' %}<p class="sub">⚠️ {{ kurs_status }}</p>{% endif %}
+</section>
+
+
+{% endblock %}

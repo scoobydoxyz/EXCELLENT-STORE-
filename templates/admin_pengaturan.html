@@ -1,0 +1,83 @@
+{% extends "admin_base.html" %}{% block title %}Pengaturan{% endblock %}{% block heading %}⚙️ Pengaturan{% endblock %}
+{% block content %}
+<section class="formcard flush">
+  <h2>Supplier ProdSeller</h2>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="supgrid">
+      <div><label>Mode kurs</label>
+        <select name="kurs_mode">
+          <option value="auto" {{ 'selected' if kurs_mode == 'auto' }}>Otomatis mengikuti USDT/IDR</option>
+          <option value="manual" {{ 'selected' if kurs_mode == 'manual' }}>Manual</option>
+        </select></div>
+      <div><label>Kurs USD ke Rupiah (manual / hasil otomatis terakhir)</label>
+        <input name="kurs_usd" type="number" min="1" step="any" value="{{ kurs|int }}"></div>
+      <div><label>Buffer aman kurs otomatis (%)</label>
+        <input name="kurs_buffer_pct" type="number" step="any" min="0" value="{{ kurs_buffer }}">
+        {% if kurs_sumber %}<div class="meta">{{ kurs_sumber }}
+          {% if kurs_updated %}· {{ kurs_updated[:16]|replace('T',' ') }} UTC{% endif %}</div>{% endif %}</div>
+      <div><label>Margin default produk baru</label>
+        <select name="margin_default_mode">
+          <option value="rp" {{ 'selected' if margin_mode == 'rp' }}>Rupiah</option>
+          <option value="pct" {{ 'selected' if margin_mode == 'pct' }}>Persen %</option>
+        </select>
+        <input name="margin_default_value" type="number" step="any" min="0" value="{{ margin_value }}"></div>
+      <div><label>Stok tampil default</label>
+        <select name="stock_default_mode">
+          <option value="cap" {{ 'selected' if stock_mode == 'cap' }}>Batas atas</option>
+          <option value="diff" {{ 'selected' if stock_mode == 'diff' }}>Selisih</option>
+        </select>
+        <input name="stock_default_value" type="number" min="0" value="{{ stock_value }}"></div>
+      <div><label>Peringatan saldo di bawah (USDT)</label>
+        <input name="saldo_min_usdt" type="number" step="any" min="0" value="{{ saldo_min }}"></div>
+      <div><label>Sinkron otomatis tiap (jam)</label>
+        <input name="sync_interval_jam" type="number" step="any" min="1" value="{{ sync_jam }}"></div>
+    </div>
+    <p class="sub">Margin dan stok default dipakai produk supplier yang baru masuk sinkron.
+      {% if last_sync %}Terakhir sinkron {{ last_sync[:16]|replace('T',' ') }} UTC.{% endif %}</p>
+    <button class="btn gold">Simpan Pengaturan</button>
+  </form>
+</section>
+<section class="formcard flush">
+  <h2>Akun &amp; Rahasia</h2>
+  <p>Username admin: <b>{{ username }}</b></p>
+  <p>API key ProdSeller: <b>{{ 'terisi' if prodseller_configured else 'belum diisi' }}</b></p>
+  <p class="sub">Kata sandi admin dan API key ProdSeller diganti lewat terminal STB:
+    excmenu → Web Toko → Configuration. Rahasia tidak pernah ditampilkan di web.</p>
+</section>
+<section class="formcard flush">
+  <h2>📣 Broadcast Pengumuman — Banner Foto, Running Text, Saluran</h2>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="_form" value="tampilan">
+    {% for k,label in [('banner1','Banner 1 — Welcome'),('banner2','Banner 2 — Promo CapCut'),('bannerstatis','Banner 3 — Promo / Info Toko')] %}
+    <div class="supgrid" style="margin-bottom:12px">
+      <div><label>{{ label }} — foto (JPG/PNG/WebP)</label>
+        {% if tampilan[k].img %}<img src="/static/uploads/banners/{{ tampilan[k].img }}" alt="" style="max-width:220px;border-radius:10px;display:block;margin:6px 0">{% endif %}
+        <input type="file" name="{{ k }}_img" accept=".jpg,.jpeg,.png,.webp">
+        {% if tampilan[k].img %}<label><input type="checkbox" name="{{ k }}_hapus_img"> Hapus foto</label>{% endif %}</div>
+      <div><label>Teks {{ label }}</label>
+        <input name="{{ k }}_teks" value="{{ tampilan[k].teks }}" placeholder="Kosongkan untuk teks bawaan">
+        <label><input type="checkbox" name="{{ k }}_aktif" {{ 'checked' if tampilan[k].aktif }}> Aktif tampil di home</label></div>
+    </div>
+    {% endfor %}
+    <div class="supgrid">
+      <div><label>Running text</label>
+        <input name="running_text" value="{{ tampilan.running_text_admin }}" placeholder="Kosongkan untuk teks bawaan">
+        <label><input type="checkbox" name="running_on" {{ 'checked' if tampilan.running_on }}> Running text aktif</label></div>
+      <div><label>Kecepatan running (detik per putaran, kecil = cepat)</label>
+        <input name="running_speed" type="number" min="5" max="120" value="{{ tampilan.running_speed }}">
+        <label>Ukuran huruf running (px)</label>
+        <input name="running_size" type="number" min="10" max="24" value="{{ tampilan.running_size }}"></div>
+      <div><label>Saluran WhatsApp (tautan lengkap)</label>
+        <input name="channel_whatsapp" value="{{ tampilan.channel_whatsapp_admin }}" placeholder="https://whatsapp.com/channel/...">
+        <label>Saluran Telegram (username atau tautan)</label>
+        <input name="channel_telegram" value="{{ tampilan.channel_telegram_admin }}" placeholder="namachannel">
+        <label>Bot Telegram (username)</label>
+        <input name="bot_telegram" value="{{ tampilan.bot_telegram_admin }}" placeholder="namabot"></div>
+    </div>
+    <p class="sub">Kartu Gabung Saluran WA, Telegram, dan Bot selalu tampil di home. Bila tautan kosong, tombolnya Segera hadir. Isi di sini, langsung berubah tanpa restart config.</p>
+    <button class="btn gold">Simpan Tampilan</button>
+  </form>
+</section>
+{% endblock %}

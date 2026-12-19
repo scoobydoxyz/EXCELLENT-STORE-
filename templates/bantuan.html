@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{{ judul }}{% endblock %}
+{% block content %}
+<a class="back" href="/">← Kembali ke katalog</a>
+<section class="formcard wide">
+  <h1>{{ judul }}</h1>
+  {% for sub, teks in isi %}
+  <h2 class="sect sm">{{ sub }}</h2>
+  <p>{{ teks }}</p>
+  {% endfor %}
+  <p class="sub">Masih butuh bantuan? <a href="https://t.me/{{ cs_telegram }}">Chat Penjual di Telegram</a>
+     atau ketuk asisten Otong di pojok layar.</p>
+</section>
+<nav class="tabsnav" aria-label="Halaman bantuan lain">
+  {% for kode, nama in daftar %}
+  <a class="chip {{ 'on' if kode == slug }}" href="/bantuan/{{ kode }}">{{ nama }}</a>
+  {% endfor %}
+</nav>
+{% endblock %}

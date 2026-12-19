@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block content %}
+{% if not login %}<p><a class="btn gold" href="/admin/logo">🖼 Logo Produk</a></p>{% endif %}
+{% if login %}
+<section class="formcard"><h1>Admin</h1>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><label>Kata Sandi Admin<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn gold big full">Masuk</button></form></section>
+{% else %}
+<h1>Pesanan Terakhir</h1>
+{% for o in orders %}
+<div class="line adminline"><div class="grow"><b class="inv">{{ o.invoice_no }}</b><div class="meta">Pembeli #{{ o.user_id }} · {{ {'qris':'QRIS','ewallet_bank':'EWALLET/BANK'}.get(o.pay_method or '', o.pay_method or '-') }}{% if o.created_at %} · {{ o.created_at|wib }}{% endif %}</div></div>
+<b>{{ o.total|rupiah }}</b><span class="state {{ o.state }}">{{ state_label(o.state) }}</span>
+{% if o.state == 'WAITING_PAYMENT' %}<form method="post" action="/admin/order/{{ o.invoice_no }}/lunas"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<button class="btn gold">Tandai Lunas</button></form>{% endif %}</div>
+{% else %}<div class="empty"><span>🧾</span><p>Belum ada pesanan yang masuk.</p></div>{% endfor %}{% endif %}
+{% endblock %}

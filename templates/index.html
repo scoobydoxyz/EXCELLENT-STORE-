@@ -1,72 +1,115 @@
 {% extends "base.html" %}
-{% block title %}Katalog{% endblock %}
 {% block content %}
-<div class="hero">
-  <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Excellent Store">
-  <h1>EXCELLENT STORE</h1>
-  <p>Produk digital original — murah, aman, terpercaya. Pengiriman otomatis.</p>
-  <div class="usp">
-    <div><b>✅</b>Produk Original</div>
-    <div><b>⚡</b>Proses Cepat</div>
-    <div><b>💬</b>Support Ramah</div>
-    <div><b>🎁</b>Pilihan Lengkap</div>
+{% if halaman_belanja %}<h1 class="sect">{{ t('belanja_judul') }}</h1><p class="sub">{{ t('belanja_sub') }}</p>{% else %}
+{% set rt = tampilan.running_text_admin or running_text %}
+{% if tampilan.running_on %}<div class="marquee" aria-label="Info berjalan"><div class="marquee-track" style="animation-duration:{{ tampilan.running_speed }}s;font-size:{{ tampilan.running_size }}px"><span>{{ rt or '⚡ Pengiriman otomatis hitungan detik · 🛡 Garansi penuh selama masa aktif · ▦ Bayar QRIS / EWALLET/BANK · 📦 Produk langsung masuk Profil > Produk Saya · ' }}</span><span>{{ rt or '⚡ Pengiriman otomatis hitungan detik · 🛡 Garansi penuh selama masa aktif · ▦ Bayar QRIS / EWALLET/BANK · 📦 Produk langsung masuk Profil > Produk Saya · ' }}</span></div></div>{% endif %}
+{% set banners = [tampilan.banner1, tampilan.banner2, tampilan.bannerstatis] %}
+{% set aktif = banners|selectattr('aktif')|list %}
+{% set ns = namespace(capcut_id=0, gpt_id=0) %}
+{% for p in products %}{% if 'capcut' in p.name|lower and not ns.capcut_id %}{% set ns.capcut_id = p.id %}{% endif %}{% if ('chatgpt' in p.name|lower or 'gpt' in p.name|lower) and not ns.gpt_id %}{% set ns.gpt_id = p.id %}{% endif %}{% endfor %}
+{% if aktif %}<div class="bannercarousel" id="bannerCarousel" aria-label="Banner promo">
+{% for b in banners %}{% if b.aktif %}{% set tujuan = ('/produk/' ~ ns.capcut_id if ns.capcut_id else '/belanja') if loop.index==2 else (('/produk/' ~ ns.gpt_id if ns.gpt_id else '/belanja') if loop.index==3 else '/belanja') %}<a class="promobanner bannerlink{% if loop.index==2 %} alt{% endif %}{% if loop.index==3 and not b.img %} info{% endif %}{% if b.img %} hasimg{% endif %}" href="{{ tujuan }}" aria-label="{{ 'Mulai Belanja' if loop.index==1 else ('Order CapCut Pro' if loop.index==2 else 'Order ChatGPT Plus') }}">{% if b.img %}<img src="/static/uploads/banners/{{ b.img }}?v=20261219a5" alt="Banner promo">{% if b.teks %}<span>{{ b.teks }}</span>{% endif %}{% elif loop.index==3 %}<span class="bannerinfo"><small>EXCELLENT STORE</small><b>{{ b.teks or 'Promo & Info Toko' }}</b><em>⚡ Pengiriman otomatis · 🛡 Garansi penuh · ▦ QRIS / EWALLET/BANK</em><strong>{{ 'Lihat Promo' if lang=='id' else 'See Promos' }} →</strong></span>{% elif loop.index==1 %}{{ promo_banner or t('promo_default') }}{% else %}🛡 {{ t('garansi_penuh_aktif') }} · ⚡ {{ t('terkirim_otomatis') }}{% endif %}</a>{% endif %}{% endfor %}
+</div>
+<div class="bannerdots" id="bannerDots" aria-hidden="true">{% for b in aktif %}<span class="{{ 'on' if loop.first }}"></span>{% endfor %}</div>{% endif %}
+<section class="hero">
+  <div class="hero-main">
+    <span class="pill">⚡ PENGIRIMAN OTOMATIS</span>
+    <h1>{{ t('hero_judul') }}</h1>
+    <p>{{ t('hero_sub') }}</p>
+    <a class="btn gold big" href="/belanja">{{ t('lihat_produk') }}</a>
   </div>
+  <div class="hero-side">
+    <div class="mini"><b>{{ t('full_garansi') }}</b><p>{{ t('garansi_sub') }}</p></div>
+    <div class="mini"><b>📦 {{ t('produk_saya') }}</b><p>{{ t('produk_saya_sub') }}</p></div>
+  </div>
+</section>
+{% endif %}
+{% if halaman_belanja %}
+{% if cats %}
+<h2 class="sect">{{ t('kategori') }}</h2>
+<div class="catgrid">
+  {% for c in cats %}<a class="catcard" href="/belanja?cat={{ c.id }}">🗂 {{ c.name }}</a>{% endfor %}
 </div>
+{% endif %}
 
-<form class="tools" method="get" action="{{ url_for('index') }}">
-  <input name="q" placeholder="🔍 Cari produk digital..." value="{{ q or '' }}">
-  <button class="btn" type="submit">Cari</button>
-</form>
-<div class="chips">
-  <a class="chip {% if not cat %}on{% endif %}" href="{{ url_for('index', q=q) }}">Semua</a>
-  {% for c in cats %}
-  <a class="chip {% if cat==c.slug %}on{% endif %}" href="{{ url_for('index', q=q, cat=c.slug) }}">{{ c.name }}</a>
-  {% endfor %}
-</div>
-
-<div class="grid">
-  {% for p in products %}
-  <div class="card">
-    <div class="thumb">{{ p.name[0] }}</div>
-    <div class="body">
-      <h3>{{ p.name }}</h3>
-      <div class="price">{{ p.price|rupiah }}</div>
-      <div class="stok {% if stok[p.id]==0 %}habis{% endif %}">
-        {% if stok[p.id]>0 %}Stok: {{ stok[p.id] }}{% else %}Stok habis{% endif %}
-      </div>
-      <div style="flex:1"></div>
-      <a class="btn block" href="{{ url_for('produk', pid=p.id) }}">Lihat</a>
+{% macro kartu(p) %}
+<article class="card">
+  <a href="/produk/{{ p.id }}" class="thumb" style="--c:{{ brand(p.name).color }}" aria-label="Lihat {{ p.name }}">
+    {{ logo_produk(p) }}<span class="auto">⚡ Auto</span>
+  </a>
+  <div class="cardbody">
+    <a class="pname" href="/produk/{{ p.id }}">{{ p.name }}</a>
+    <div class="pricerow"><b>{{ p.price|rupiah }}</b></div>
+    <span class="garansi">{{ t('garansi') }}</span>
+    <div class="meta">Excellent Store ✓ · {{ t('stok') ~ ' ' ~ stok[p.id] if stok[p.id] else t('stok_habis') }}</div>
+    {% if stok[p.id] %}
+    <div class="cardbtns">
+      <a class="btn gold" href="/beli/{{ p.id }}">{{ t('beli') }}</a>
+      <button class="btn ghost" onclick="tambah({{ p.id }}, this)" aria-label="Tambah {{ p.name }} ke keranjang">{{ t('keranjang_btn') }}</button>
     </div>
+    {% else %}
+    <button class="btn full" disabled>{{ t('stok_habis') }}</button>
+    {% endif %}
   </div>
-  {% else %}
-  <p style="color:var(--muted)">Tidak ada produk ditemukan.</p>
-  {% endfor %}
-</div>
+</article>
+{% endmacro %}
 
-<section class="blk">
-  <h2>💳 Metode Pembayaran</h2>
-  <p class="sub">Pilih yang paling nyaman untukmu</p>
-  <div class="payicons">
-    <span>🔍 QRIS</span><span>💵 DANA</span><span>👛 GoPay</span>
-    <span>🛍️ ShopeePay</span><span>🏦 Bank</span><span>🟡 Binance Pay</span>
+{% if not terlaris %}<span id="terlaris"></span>{% endif %}
+{% if terlaris %}
+<section class="prodsect"><h2 id="terlaris" class="sect">{{ t('terlaris') }}</h2>
+<p class="sub">{{ t('terlaris_sub') }}</p>
+<div class="grid">{% for p in terlaris %}{{ kartu(p) }}{% endfor %}</div></section>
+{% endif %}
+
+{% if not (terbaru and terbaru|length > 1) %}<span id="terbaru"></span>{% endif %}
+{% if terbaru and terbaru|length > 1 %}
+<section class="prodsect"><h2 id="terbaru" class="sect">{{ t('terbaru') }}</h2>
+<p class="sub">{{ t('terbaru_sub') }}</p>
+<div class="grid">{% for p in terbaru %}{{ kartu(p) }}{% endfor %}</div></section>
+{% endif %}
+
+{% if semua %}
+<section class="prodsect"><h2 id="semua" class="sect">{{ t('semua_produk') }}</h2>
+<p class="sub">{{ t('semua_sub') }}</p>
+<div class="grid">{% for p in semua %}{{ kartu(p) }}{% endfor %}</div></section>
+{% elif not products %}
+<div class="empty"><span>🔎</span><h2>{{ t('tidak_ditemukan') }}</h2><p>{{ t('coba_lain') }}</p><a class="btn gold" href="/belanja">{{ t('lihat_semua') }}</a></div>
+{% endif %}
+{% endif %}
+
+{% if not halaman_belanja %}<section class="saluran" id="saluran">
+  <h2 class="sect">{{ t('gabung') }}</h2>
+  <p class="sub">{{ t('saluran_sub') }}</p>
+  {% set wa_link = tampilan.channel_whatsapp_admin or channel_whatsapp %}
+  {% set tg_link = tampilan.channel_telegram_admin or channel_telegram %}
+  {% set bot_link = tampilan.bot_telegram_admin or bot_telegram %}
+  <div class="joingrid">
+    <article class="joincard wa"><span class="joinicon">💬</span><b>Saluran WhatsApp</b>
+      <small>{{ 'Info promo & stok terbaru' if lang=='id' else 'Latest promos & stock updates' }}</small>
+      {% if wa_link %}<a class="btn gold" href="{{ wa_link if wa_link.startswith('http') else 'https://wa.me/' ~ wa_link }}">{{ 'Gabung' if lang=='id' else 'Join' }}</a>
+      {% else %}<button class="btn" disabled>{{ 'Segera hadir' if lang=='id' else 'Coming soon' }}</button>{% endif %}</article>
+    <article class="joincard tg"><span class="joinicon">✈</span><b>Saluran Telegram</b>
+      <small>{{ 'Info promo & stok terbaru' if lang=='id' else 'Latest promos & stock updates' }}</small>
+      {% if tg_link %}<a class="btn gold" href="{{ tg_link if tg_link.startswith('http') else 'https://t.me/' ~ tg_link.lstrip('@') }}">{{ 'Gabung' if lang=='id' else 'Join' }}</a>
+      {% else %}<button class="btn" disabled>{{ 'Segera hadir' if lang=='id' else 'Coming soon' }}</button>{% endif %}</article>
+    <article class="joincard bot"><span class="joinicon">🤖</span><b>Bot Telegram</b>
+      <small>{{ 'Belanja langsung dari Telegram' if lang=='id' else 'Shop directly from Telegram' }}</small>
+      {% if bot_link %}<a class="btn gold" href="{{ bot_link if bot_link.startswith('http') else 'https://t.me/' ~ bot_link.lstrip('@') }}">{{ 'Buka Bot' if lang=='id' else 'Open Bot' }}</a>
+      {% else %}<button class="btn" disabled>{{ 'Segera hadir' if lang=='id' else 'Coming soon' }}</button>{% endif %}</article>
+  </div>
+  <div class="row">
+    <a class="btn ghost" href="https://wa.me/{{ cs_whatsapp }}">💬 {{ t('chat_penjual') }} WA</a>
+    <a class="btn ghost" href="https://t.me/{{ cs_telegram }}">✈ {{ t('chat_penjual') }} Telegram</a>
+    <button class="btn ghost" type="button" onclick="bukaAsisten()">🐱 Tanya Asisten Otong</button>
   </div>
 </section>
 
-<section class="blk">
-  <h2>⭐ Testimoni</h2>
-  <p class="sub">Kata mereka yang sudah order</p>
-  <div class="testi">
-    <div class="t"><div class="stars">★★★★★</div><p>"Order Netflix 5 menit langsung masuk. Recommended!"</p><small>— Rian, Jakarta</small></div>
-    <div class="t"><div class="stars">★★★★★</div><p>"CapCut Pro murah banget, pembayaran QRIS gampang."</p><small>— Sinta, Surabaya</small></div>
-    <div class="t"><div class="stars">★★★★★</div><p>"CS fast respon, Spotify langsung aktif. Mantap."</p><small>— Dimas, Bandung</small></div>
-  </div>
-</section>
-
-<section class="blk">
-  <h2>❓ FAQ</h2>
-  <details class="faq"><summary>Bagaimana cara beli?</summary><p>Pilih produk → masukkan keranjang → checkout → pilih metode bayar → bayar sesuai nominal → produk otomatis tampil di halaman sukses.</p></details>
-  <details class="faq"><summary>Berapa lama produk dikirim?</summary><p>Otomatis, biasanya dalam hitungan detik setelah pembayaran terdeteksi.</p></details>
-  <details class="faq"><summary>Metode pembayaran apa saja?</summary><p>QRIS, DANA/GoPay/ShopeePay, transfer bank, dan Binance Pay (USDT).</p></details>
-  <details class="faq"><summary>Apakah ada garansi?</summary><p>Ya, garansi sesuai deskripsi tiap produk. Hubungi admin bila ada kendala.</p></details>
-</section>
+<section class="saluran"><h2 class="sect">{{ t('info_toko') }}</h2>
+<p class="sub">{{ t('info_sub') }}</p></section>
+<section class="trust">
+  <div><b>⚡ Pengiriman Otomatis</b><p>Produk bertanda Auto terkirim hitungan detik setelah pembayaran terdeteksi.</p></div>
+  <div><b>🛡 Garansi Penuh</b><p>Akun bermasalah selama masa aktif diganti baru.</p></div>
+  <div><b>▦ Bayar QRIS / EWALLET/BANK</b><p>Semua e-wallet & m-banking bisa. Kode QR berlaku 15 menit.</p></div>
+  <div><b>🐱 Asisten Toko</b><p>Otong siap membantu soal produk, stok, dan garansi.</p></div>
+</section>{% endif %}
 {% endblock %}

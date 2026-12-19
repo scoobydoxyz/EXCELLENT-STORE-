@@ -1,0 +1,132 @@
+{% extends "base.html" %}{% block title %}Dashboard Saya{% endblock %}
+{% block content %}
+{% macro kartu_order(o) %}
+<article class="ordercard">
+  <div class="row spread">
+    <div><a class="inv" href="/pesanan/{{ o.invoice }}">{{ o.invoice }}</a>
+      <div class="meta">{{ o.tanggal|wib }} · {{ o.metode }}</div></div>
+    <span class="state {{ o.state }}">{{ o.label }}</span>
+  </div>
+  <div class="orderprod">{{ o.produk }}</div>
+  <div class="row spread">
+    <span class="meta">Total <b class="goldtxt">{{ o.total|rupiah }}</b>{% if o.state == 'WAITING_PAYMENT' %} · bayar persis {{ o.unik|rupiah }}{% endif %}</span>
+    <span class="row"><a class="btn ghost sm" href="/pesanan/{{ o.invoice }}">Detail</a>
+    {% if o.state == 'WAITING_PAYMENT' %}<a class="btn gold sm" href="/bayar/{{ o.invoice }}">{{ t('lanjut_bayar') }}</a>{% endif %}</span>
+  </div>
+</article>
+{% endmacro %}
+{% if tab == 'ringkasan' %}<a class="back" href="/">← Kembali ke katalog</a>
+<section class="profilehead">
+  {% if wu.avatar %}<img class="avatar" src="/static/uploads/avatars/{{ wu.avatar }}" alt="Foto profil">{% else %}<span class="avatar">{{ wu.nama[:1]|upper }}</span>{% endif %}
+  <div class="grow"><h1>{{ wu.nama }}</h1>
+    <div class="meta">@{{ wu.username or "-" }} · {{ wu.email }}{% if wu.kontak %} · {{ wu.kontak }}{% endif %}</div>
+    <div class="meta">{{ t('bergabung') }} {{ wu.created_at|bergabungtgl }}</div></div>
+  <a class="btn ghost" href="/keluar">Keluar</a>
+</section>
+<section class="dashcards"><div class="dashcard"><span class="dashico">💵</span><b>{{ ringkas.belanja|rupiah }}</b><small>{{ t('total_belanja') }}</small></div></section>
+{% elif tab == 'pesanan' %}
+  <h1 class="sect">🧾 Pesanan</h1>
+  <nav class="tabsnav" aria-label="Filter status pesanan">
+    {% for kode, nama in [('menunggu','Belum Dibayar'),('selesai','Selesai'),('riwayat','Riwayat Belanja')] %}
+    <a class="chip {{ 'on' if status==kode }}" href="/profil?tab=pesanan&status={{ kode }}">{{ nama }} ({{ hitung[kode] }})</a>
+    {% endfor %}
+  </nav>
+  {% for o in orders %}{{ kartu_order(o) }}
+  {% else %}<div class="empty"><span>🧾</span><p>Tidak ada pesanan di status ini.</p><a class="btn gold" href="/">Lihat Katalog</a></div>{% endfor %}
+{% elif tab == 'produk' %}
+  <h1 class="sect">📦 Produk Saya</h1>
+  <p class="sub">📦 Di sinilah barang terkirim tampil. Sesudah pembayaran terdeteksi,
+    akun/produkmu langsung masuk ke halaman ini.</p>
+  {% for p in produk_saya %}
+  <article class="owned">
+    <div class="row">
+      <span class="thumb sm" style="--c:{{ brand(p.nama).color }}">{% if p.product %}{{ logo_produk(p.product) }}{% else %}{{ brand_logo(p.nama) }}{% endif %}</span>
+      <div class="grow"><b>{{ p.nama }}</b>
+        <div class="meta">Invoice {{ p.invoice }} · dibeli {{ p.tanggal|wib }}</div></div>
+      <span class="garansi">🛡 Garansi Penuh</span>
+    </div>
+    <div class="akunbox">
+      {% for l in p.lines %}
+      <div class="akunline"><span class="akunlabel">{{ l.label }}</span><code>{{ l.nilai }}</code>
+        <button class="btn ghost sm" type="button" data-copy="{{ l.nilai }}">Salin</button></div>
+      {% endfor %}
+    </div>
+    <div class="meta">Simpan detail ini baik-baik, jangan dibagikan ke orang lain.</div>
+    <div class="row">
+      <button class="btn gold sm" type="button" data-copy="{{ p.payload }}">Salin Semua</button>
+      {% if p.wa_url %}<a class="btn wa sm" href="{{ p.wa_url }}" target="_blank" rel="noopener">💬 Kirim ke WhatsApp Saya</a>{% endif %}
+      <a class="btn ghost sm" href="https://t.me/{{ cs_telegram }}">{{ t('klaim_garansi') }}</a>
+      {% if p.pid %}<a class="btn ghost sm" href="/produk/{{ p.pid }}">{{ t('beli_lagi') }}</a>{% endif %}
+    </div>
+  </article>
+  {% else %}<div class="empty"><span>📦</span><p>Belum ada produk. Sesudah pembayaran terdeteksi, akun/produkmu langsung terkirim dan muncul di sini.</p>
+    <a class="btn gold" href="/">Lihat Katalog</a></div>{% endfor %}
+{% elif tab == 'riwayat' %}
+  <h1 class="sect">🕐 Riwayat</h1>
+  <nav class="tabsnav" aria-label="Filter riwayat">
+    {% for kode, nama in [('belum','Belum Bayar'),('kadaluarsa','Kadaluarsa'),('dibatalkan','Dibatalkan')] %}
+    <a class="chip {{ 'on' if status==kode }}" href="/profil?tab=riwayat&status={{ kode }}">{{ nama }} ({{ hitung[kode] }})</a>
+    {% endfor %}
+  </nav>
+  {% for o in orders %}{{ kartu_order(o) }}
+  {% else %}<div class="empty"><span>🕐</span><p>Tidak ada riwayat di status ini.</p><a class="btn gold" href="/belanja">Lihat Katalog</a></div>{% endfor %}
+{% elif tab == 'pengaturan' %}
+  <h1 class="sect">⚙️ Pengaturan</h1>
+  <section class="formcard wide settingsimple">
+    <div class="settingsavatar">
+      {% if wu.avatar %}<img class="avatar lg" src="/static/uploads/avatars/{{ wu.avatar }}" alt="Foto profil">{% else %}<span class="avatar lg">{{ wu.nama[:1]|upper }}</span>{% endif %}
+      <div><b>{{ wu.nama }}</b><div class="meta">@{{ wu.username or "-" }} · {{ wu.email }}</div></div>
+    </div>
+    <h2>Atur Avatar</h2>
+    <form method="post" action="/profil/pengaturan" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="aksi" value="profil">
+      <input type="hidden" name="nama" value="{{ wu.nama }}">
+      <input type="hidden" name="username" value="{{ wu.username or '' }}">
+      <input type="hidden" name="kontak" value="{{ wu.kontak }}">
+      <label>Foto Profil (PP)<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required></label>
+      <button class="btn gold big full">Upload Avatar</button>
+    </form>
+    <h2>Ganti Kata Sandi</h2>
+    <form method="post" action="/profil/pengaturan">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="aksi" value="sandi">
+      <label>Kata sandi lama<input type="password" name="sandi_lama" required autocomplete="current-password"></label>
+      <label>Kata sandi baru<input type="password" name="sandi_baru" required minlength="6" autocomplete="new-password"></label>
+      <label>Ulangi kata sandi baru<input type="password" name="sandi_ulang" required autocomplete="new-password"></label>
+      <button class="btn gold big full">Ganti Kata Sandi</button>
+    </form>
+    <h2>Bahasa / Language</h2>
+    <form method="post" action="/profil/pengaturan">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="aksi" value="bahasa">
+      <label>Bahasa<select name="lang" class="darkselect">
+        <option value="id" {{ 'selected' if wu.lang!='en' }}>Indonesia (default)</option>
+        <option value="en" {{ 'selected' if wu.lang=='en' }}>English</option></select></label>
+      <button class="btn gold big full">Simpan Bahasa</button>
+    </form>
+    <h2>{{ t('data_akun') }}</h2>
+    <form method="post" action="/profil/pengaturan" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="aksi" value="profil">
+      <label>Nama<input name="nama" value="{{ wu.nama }}" required></label>
+      <label>Username (untuk masuk, unik)<input name="username" value="{{ wu.username or '' }}" pattern="[a-z0-9_]{3,32}" placeholder="username"></label>
+      <label>Email<input value="{{ wu.email }}" disabled>
+        <small class="meta">Email adalah identitas akun, tidak bisa diganti sendiri.</small></label>
+      <label>Telegram (opsional)<input name="kontak" value="{{ wu.kontak }}" placeholder="@username"></label>
+      <button class="btn gold big full">{{ t('simpan_profil') }}</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}
+{% block script %}
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const teks = b.getAttribute('data-copy');
+  try { await navigator.clipboard.writeText(teks); }
+  catch (e) { const t = document.createElement('textarea'); t.value = teks;
+    document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast('Tersalin ✓');
+}));
+</script>
+{% endblock %}

@@ -1,41 +1,48 @@
-{% extends "base.html" %}
-{% block title %}Checkout{% endblock %}
+{% extends "base.html" %}{% block title %}Checkout{% endblock %}
 {% block content %}
-<h2 style="margin:16px 0">💳 Checkout</h2>
-<div class="rows">
-  {% for it in items %}
-  <div class="row"><div class="nm"><b>{{ it.product.name }}</b><span>{{ it.product.price|rupiah }} × {{ it.qty }}</span></div>
-  <b style="color:var(--gold-lt)">{{ it.subtotal|rupiah }}</b></div>
-  {% endfor %}
-</div>
-<div class="totalbar"><span>Total Bayar</span><span>{{ total|rupiah }}</span></div>
-{% if error %}<div class="alert">{{ error }}</div>{% endif %}
-{% if methods %}
-<form method="post">
-  <p style="margin:8px 0;color:var(--muted);font-size:13px">Pilih metode pembayaran:</p>
-  <div class="methods" id="methods">
-    {% for m in methods %}
-    <label class="method" data-m="{{ m.code }}">
-      <input type="radio" name="method" value="{{ m.code }}" {% if loop.first %}checked{% endif %}>
-      <span class="ic">{{ m.icon }}</span>
-      <span><b>{{ m.nama }}</b><br><small style="color:var(--muted)">{{ m.desc }}</small></span>
-    </label>
-    {% endfor %}
+<a class="back" href="{{ '/keranjang' if not langsung else '/belanja' }}">← Kembali ke {{ 'Keranjang' if not langsung else 'Belanja' }}</a>
+<h1>Checkout</h1>
+{% if langsung %}<p class="sub">Beli langsung — isi keranjangmu tidak ikut terbeli.</p>{% endif %}
+<form method="post" class="checkoutgrid">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="checkoutmain">
+    <section class="formcard flush">
+      <h2>{{ t('data_pembeli') }}</h2>
+      <div class="line"><span class="avatar sm">{{ wu.nama[:1]|upper }}</span>
+        <div class="grow"><b>{{ wu.nama }}</b>
+          <div class="meta">@{{ wu.username or '-' }} · {{ wu.email }}{% if wu.kontak %} · {{ wu.kontak }}{% endif %}</div></div>
+        <a class="btn ghost sm" href="/profil?tab=pengaturan">Ubah</a></div>
+      <p class="sub">Produk dikirim otomatis ke akun ini, tampil di
+        <b>Profil &gt; Produk Saya</b> sesudah pembayaran terdeteksi.</p>
+    </section>
+    <section class="formcard flush">
+      <h2>{{ '🛍 Preview Barang' if lang=='id' else '🛍 Item Preview' }}</h2>
+      {% for it in items %}
+      <div class="row checkoutitem">
+        <span class="thumb sm" style="--c:{{ brand(it.product.name).color }}">{{ logo_produk(it.product) }}</span>
+        <div class="grow"><b>{{ it.product.name }}</b>
+          <div class="meta">{{ it.qty }} × {{ it.product.price|rupiah }}</div></div>
+        <b>{{ it.subtotal|rupiah }}</b>
+      </div>
+      {% endfor %}
+    </section>
+    <section class="formcard flush">
+      <h2>{{ '🎟 Kode Promo' if lang=='id' else '🎟 Promo Code' }}</h2>
+      <div class="promorow">
+        <input name="voucher" placeholder="{{ 'Kode (opsional)' if lang=='id' else 'Code (optional)' }}" value="{{ voucher_kode }}" autocomplete="off" style="text-transform:uppercase">
+        <button class="btn gold" type="submit" formaction="/checkout/voucher" formmethod="post">{{ 'Pakai Promo' if lang=='id' else 'Apply Promo' }}</button>
+      </div>
+      {% if diskon %}<p class="sub promosukses">✓ {{ voucher_kode }} {{ 'dipakai, hemat' if lang=='id' else 'applied, you save' }} {{ diskon|rupiah }}.</p>{% endif %}
+    </section>
   </div>
-  <button class="btn block" type="submit">Buat Pesanan ➡️</button>
+  <aside class="formcard flush checkoutside">
+    <h2>{{ t('ringkasan') }}</h2>
+    <div class="row spread"><span>Subtotal</span><b>{{ total|rupiah }}</b></div>
+    {% if diskon %}<div class="row spread"><span>Promo {{ voucher_kode }}</span><b>-{{ diskon|rupiah }}</b></div>{% endif %}
+    <div class="row spread total"><span>Total Bayar</span><b>{{ total_bayar|rupiah }}</b></div>
+    <button class="btn gold big full">{{ t('buat_pesanan') }}</button>
+    <p class="sub center">{{ 'Pilih QRIS atau EWALLET/BANK di halaman pembayaran berikutnya.' if lang=='id' else 'Choose QRIS or EWALLET/BANK on the next payment page.' }}</p>
+    <p class="sub center">⚡ Pengiriman otomatis · 🛡 Garansi penuh selama masa aktif</p>
+  </aside>
 </form>
-{% else %}
-<div class="alert">⚠️ Metode pembayaran belum dikonfigurasi. Hubungi admin.</div>
-{% endif %}
-{% endblock %}
-{% block scripts %}
-<script>
-document.querySelectorAll('.method').forEach(el => {
-  el.addEventListener('click', () => {
-    document.querySelectorAll('.method').forEach(x => x.classList.remove('sel'));
-    el.classList.add('sel');
-  });
-});
-document.querySelector('.method')?.classList.add('sel');
-</script>
 {% endblock %}

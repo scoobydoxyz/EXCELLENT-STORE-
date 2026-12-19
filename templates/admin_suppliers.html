@@ -1,0 +1,37 @@
+{% extends "admin_base.html" %}{% block title %}Supplier{% endblock %}{% block heading %}🏭 Daftar Supplier{% endblock %}
+{% block content %}
+{% for r in rows %}
+<section class="formcard flush">
+  <div class="row"><div class="grow">
+    <b>{{ r.sup.name }}</b> <span class="badge {{ 'on' if r.sup.enabled }}">{{ 'Aktif' if r.sup.enabled else 'Nonaktif' }}</span>
+    <div class="meta">{{ r.sup.base_url }} · API key {{ 'terisi' if r.configured else 'belum diisi' }}
+      ({{ r.sup.api_key_config }}) · {{ r.produk }} produk, {{ r.aktif }} dijual
+      {% if r.sup.balance_usdt is not none %}· saldo ${{ '%.2f'|format(r.sup.balance_usdt) }}{% endif %}
+      {% if r.sup.last_sync %}· sinkron {{ r.sup.last_sync[:16]|replace('T',' ') }} UTC{% endif %}</div>
+  </div>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="aksi" value="sinkron"><input type="hidden" name="slug" value="{{ r.sup.slug }}">
+    <button class="btn gold">🔄 Sinkron</button></form>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="aksi" value="toggle"><input type="hidden" name="slug" value="{{ r.sup.slug }}">
+    <button class="btn ghost">{{ 'Nonaktifkan' if r.sup.enabled else 'Aktifkan' }}</button></form>
+  </div>
+</section>
+{% endfor %}
+<section class="formcard flush">
+  <h2>Tambah Supplier</h2>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="aksi" value="tambah">
+    <div class="supgrid">
+      <div><label>Nama supplier</label><input name="name" required placeholder="Supplier Kedua"></div>
+      <div><label>Slug</label><input name="slug" required placeholder="supplier2"></div>
+      <div><label>Base URL API</label><input name="base_url" placeholder="https://prodseller.com/v1"></div>
+      <div><label>Nama variabel API key di config</label>
+        <input name="api_key_config" placeholder="SUPPLIER2_API_KEY"></div>
+    </div>
+    <p class="sub">API key-nya diisi sesudah ini lewat excmenu → Web Toko → Configuration, tidak pernah lewat web.</p>
+    <button class="btn gold">Tambah Supplier</button>
+  </form>
+</section>
+{% endblock %}

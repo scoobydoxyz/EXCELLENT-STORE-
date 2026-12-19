@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}{{ t('daftar') if mode=='daftar' else t('masuk') }}{% endblock %}
+{% block content %}
+<a class="back" href="/">{{ t('kembali_katalog') }}</a>
+<section class="formcard">
+  <h1>{{ t('daftar_akun') if mode=='daftar' else t('masuk') }}</h1>
+  <p class="sub">{{ t('daftar_sub') if mode=='daftar' else t('masuk_sub') }}</p>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if mode=='daftar' %}
+    <label>{{ t('nama') }}<input name="nama" required autocomplete="name" placeholder="{{ t('nama_ph') }}"></label>
+    {% endif %}
+    {% if mode=='daftar' %}<label>Gmail<input name="email" type="email" required autocomplete="email" inputmode="email" placeholder="nama@gmail.com"></label>
+    {% else %}<label>{{ t('username_email') }}<input name="email" required autocomplete="username" placeholder="username / nama@gmail.com"></label>{% endif %}
+    <label>{{ t('sandi') }}<input name="password" type="password" required minlength="6" autocomplete="{{ 'new-password' if mode=='daftar' else 'current-password' }}" placeholder="{{ t('sandi_ph') }}"></label>
+    {% if mode=='daftar' %}<label>{{ t('captcha_label') }}<span class="captcharow"><img id="captchaImg" src="/captcha.png" alt="Captcha" width="180" height="56"><button type="button" class="btn ghost" onclick="document.getElementById('captchaImg').src='/captcha.png?r='+Date.now()">{{ t('captcha_refresh') }}</button></span><input name="captcha" required autocomplete="off" autocapitalize="characters" placeholder="{{ t('captcha_ph') }}"></label>{% endif %}
+    <button class="btn gold big full">{{ t('daftar_lanjut') if mode=='daftar' else t('masuk') }}</button>
+  </form>
+  {% if mode=='daftar' %}<p>{{ t('sudah_akun') }} <a href="/masuk?next={{ next }}">{{ t('masuk') }}</a></p>
+  {% else %}<p><a href="/lupa-sandi">{{ t('lupa') }}</a></p><p>{{ t('belum_akun') }} <a href="/daftar?next={{ next }}">{{ t('daftar') }}</a></p>{% endif %}
+</section>
+{% endblock %}

@@ -1,5 +1,8 @@
 config.py
-__pycache__/
-*.pyc
+.env
 *.db
-instance/
+__pycache__/
+venv/
+*.pyc
+static/uploads/logos/*
+!static/uploads/logos/.gitkeep

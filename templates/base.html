@@ -1,34 +1,196 @@
-<!DOCTYPE html>
-<html lang="id">
+<!doctype html>
+<html lang="{{ lang }}" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Excellent Store{% endblock %} — Toko Produk Digital</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Excellent Store — toko produk digital premium, pengiriman otomatis, garansi penuh, bayar QRIS / EWALLET/BANK.">
+<meta name="theme-color" content="#14100a">
+<meta property="og:title" content="Excellent Store — Produk Digital Premium">
+<meta property="og:description" content="Pengiriman otomatis hitungan detik, garansi penuh selama masa aktif, bayar QRIS.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Excellent Store">
+<meta property="og:url" content="https://excellentstore.biz.id{{ request.path }}">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://excellentstore.biz.id{{ request.path }}">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"OnlineStore","name":"Excellent Store",
+"alternateName":"ExcellentStore","url":"https://excellentstore.biz.id",
+"description":"Toko produk digital premium dengan pengiriman otomatis dan garansi penuh, pembayaran QRIS dan EWALLET/BANK.",
+"currenciesAccepted":"IDR","paymentAccepted":"QRIS, DANA, GoPay, ShopeePay, Bank"}
+</script>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>{% block title %}Excellent Store{% endblock %} — Produk Digital Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Montserrat:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261219b23') }}">
+<script>try{var t=localStorage.getItem('exc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
 <header class="top">
-  <div class="wrap top-in">
-    <a href="{{ url_for('index') }}" style="display:flex;align-items:center;gap:12px">
-      <img class="logo" src="{{ url_for('static', filename='logo.jpg') }}" alt="Excellent Store">
-      <span class="brand">EXCELLENT STORE<small>DIGITAL PRODUCT</small></span>
-    </a>
-    <span class="spacer"></span>
-    <a class="iconbtn" href="{{ url_for('lacak') }}" title="Lacak pesanan">🔍</a>
-    <a class="iconbtn" href="{{ url_for('keranjang') }}" title="Keranjang">🛒
-      {% if cart_n %}<span class="badge">{{ cart_n }}</span>{% endif %}
-    </a>
+  <div class="wrap headrow1">
+    <div class="profwrap">
+      <button class="profbtn2" id="profBtn" aria-haspopup="true" aria-expanded="false" aria-label="{{ t('profil') }}">
+        {% if web_user and web_user.avatar %}<img class="avatar md" src="/static/uploads/avatars/{{ web_user.avatar }}" alt="">
+        {% elif web_user %}<span class="avatar md">{{ web_user.nama[:1]|upper }}</span>
+        {% else %}<span class="avatar md guest">👤</span>{% endif %}
+      </button>
+      <nav class="profmenu left" id="profMenu" aria-label="Menu profil">
+        <button type="button" class="drawerback" id="drawerBack" aria-label="Kembali"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        {% if web_user %}
+        <div class="profhead">{% if web_user.avatar %}<img class="avatar md" src="/static/uploads/avatars/{{ web_user.avatar }}" alt="">{% else %}<span class="avatar md">{{ web_user.nama[:1]|upper }}</span>{% endif %}<div><b>{{ web_user.nama }}</b><small>@{{ web_user.username or web_user.email }}</small><small>{{ t('bergabung') }} {{ web_user.created_at|bergabungtgl }}</small></div></div>
+        <a href="/profil">🏠 {{ t('dashboard') }}</a>
+        <a href="/profil?tab=pesanan">🧾 {{ t('pesanan_saya') }}</a>
+        <a href="/profil?tab=produk">📦 {{ t('produk_saya') }}</a>
+        <a href="/profil?tab=riwayat">🕐 {{ t('riwayat') }}</a>
+        <a href="/profil?tab=pengaturan">⚙️ {{ t('pengaturan') }}</a>
+        <a href="/keluar">🚪 {{ t('keluar') }}</a>
+        {% else %}
+        <div class="profhead"><span class="avatar md guest">👤</span><div><b>Excellent Store</b><small>{{ t('masuk') }} / {{ t('daftar') }}</small></div></div>
+        <a href="/masuk"><svg class="masukico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:2px"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> {{ t('masuk') }}</a>
+        <a href="/daftar">📝 {{ t('daftar') }}</a>
+        <a href="/profil?tab=pesanan">🧾 {{ t('pesanan_saya') }}</a>
+        <a href="/bantuan/faq">❓ {{ t('pusat_bantuan') }}</a>
+        {% endif %}
+      </nav>
+    </div>
+    <a class="brandcenter" href="/" aria-label="Excellent Store"><img class="mark logo-dark" src="/static/img/logo-es-dark.png?v=20261219b9" alt=""><img class="mark logo-light" src="/static/img/logo-es-light.png?v=20261219b9" alt=""><span class="brandname">Excellent <b>Store</b></span></a>
+    <nav class="actions" aria-label="Bahasa, mode, keranjang">
+      <div class="langwrap">
+        <button class="iconbtn langbtn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-label="Bahasa / Language" title="Bahasa">🌐</button>
+        <nav class="langmenu" id="langMenu" aria-label="Pilih bahasa">
+          <a class="{{ 'on' if lang=='id' }}" href="/bahasa/id?next={{ request.path }}">🇮🇩 Indonesia</a>
+          <a class="{{ 'on' if lang=='en' }}" href="/bahasa/en?next={{ request.path }}">🇬🇧 English</a>
+        </nav>
+      </div>
+      <button class="iconbtn" id="themeBtn" aria-label="Ganti tema terang atau gelap" title="Ganti tema">☀</button>
+      <a class="iconbtn cartbtn" href="/keranjang" aria-label="{{ t('keranjang') }}" title="{{ t('keranjang') }}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.4a1.5 1.5 0 0 0 1.5 1.1h7.9a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg>{% if cart_n %}<em id="cartn">{{ cart_n }}</em>{% endif %}</a>
+    </nav>
+  </div>
+  <div class="wrap headrow2">
+    <form class="search" action="/belanja" method="get"><input name="q" value="{{ q|default('') }}" placeholder="{{ t('cari') }}" aria-label="Cari produk" autocomplete="off"><button aria-label="Cari">⌕</button></form>
+  </div>
+  <div class="wrap catrow">
+    <a class="chip {{ 'on' if request.path=='/' }}" href="/">{{ t('beranda') }}</a>
+    <a class="chip {{ 'on' if request.path=='/belanja' }}" href="/belanja">{{ t('belanja') }}</a>
+    <a class="chip {{ 'on' if request.path=='/profil' and request.args.get('tab')=='produk' }}" href="/profil?tab=produk">📦 {{ t('produk_saya') }}</a>
+    {% if cats is defined and cats %}{% for c in cats %}<a class="chip {{ 'on' if cat == c.id|string }}" href="/belanja?cat={{ c.id }}">{{ c.name }}</a>{% endfor %}{% endif %}
+    <a class="chip" href="/belanja#terlaris">⚡ Flash Promo</a>
+    <a class="chip" href="/#saluran">📣 {{ t('saluran') }}</a>
+    <a class="chip" href="#" onclick="bukaAsisten();return false">{{ t('bantuan') }}</a>
   </div>
 </header>
 <main class="wrap">
-{% block content %}{% endblock %}
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+  {% if demo %}<div class="demo-note">Mode demo — produk, harga, dan stok contoh. Di STB nanti tersambung database bot yang sama.</div>{% endif %}
+  {% if request.path != '/' %}<button class="btn ghost backbtn-web" type="button"
+  onclick="history.length>1?history.back():location.href='/'">{{ t('kembali') }}</button>{% endif %}
+  {% block content %}{% endblock %}
 </main>
-<footer>
-  <div class="wrap">
-    👑 Excellent Store — produk digital original, pengiriman otomatis.<br>
-    Pembayaran: QRIS • E-Wallet • Bank • Binance Pay
+<footer class="wrap foot">
+  <div class="footgrid">
+    <div class="footbrand">
+      <b>Excellent Store</b>
+      <p>{{ t('foot_desc') }}</p>
+      <p class="footpay"><b>{{ t('metode_bayar') }}</b></p>
+      <div class="paylogos payrows">
+        <div class="payrow">
+          <img src="/static/pay/qris.svg?v=20261219b9" alt="QRIS" height="36" loading="eager">
+          {% for nama in footer_ewallet %}{% if pay_logo(nama) %}<img src="{{ pay_logo(nama) }}" alt="{{ nama }}" height="36" loading="eager">{% endif %}{% endfor %}
+        </div>
+        {% if footer_bank %}<div class="payrow">
+          {% for nama in footer_bank %}{% if pay_logo(nama) %}<img src="{{ pay_logo(nama) }}" alt="{{ nama }}" height="36" loading="eager">{% endif %}{% endfor %}
+        </div>{% endif %}
+      </div>
+    </div>
+    <nav aria-label="Marketplace"><b>Marketplace</b>
+      <a href="/belanja#semua">{{ t('semua_produk') }}</a>
+      <a href="/belanja#terbaru">{{ t('terbaru') }}</a>
+      <a href="/belanja#terlaris">{{ t('terlaris') }}</a>
+      <a href="/keranjang">{{ t('keranjang') }}</a>
+      <a href="/profil?tab=produk">{{ t('produk_saya') }}</a></nav>
+    <nav aria-label="Komunitas dan penjual"><b>{{ t('komunitas') }}</b>
+      <a href="/#saluran">{{ t('saluran') }}</a>
+      <a href="https://t.me/{{ cs_telegram }}">{{ t('chat_penjual') }}</a>
+      <a href="#" onclick="bukaAsisten();return false">{{ t('asisten') }}</a>
+      <a href="/bantuan/faq">{{ t('pusat_bantuan') }}</a></nav>
+    <nav aria-label="Bantuan"><b>{{ t('bantuan') }}</b>
+      <a href="/bantuan/cara-transaksi">{{ t('cara_transaksi') }}</a>
+      <a href="/bantuan/cara-pembayaran">{{ t('cara_bayar') }}</a>
+      <a href="/bantuan/faq">{{ t('bantuan') }} / FAQ</a>
+      <a href="/bantuan/garansi">{{ t('garansi_menu') }}</a></nav>
+    <nav aria-label="Regulasi"><b>{{ t('regulasi') }}</b>
+      <a href="/bantuan/syarat">{{ t('syarat') }}</a>
+      <a href="/bantuan/privasi">{{ t('privasi') }}</a>
+      <a href="/bantuan/refund">{{ t('refund') }}</a>
+      <a href="/bantuan/garansi">{{ t('ketentuan_garansi') }}</a></nav>
+    <nav aria-label="Media sosial"><b>{{ t('sosmed') }}</b>
+      <a href="https://t.me/{{ cs_telegram }}">✈ Telegram</a><a href="https://wa.me/{{ cs_whatsapp }}">💬 WhatsApp</a></nav>
   </div>
+  <div class="footcopy">{{ t('foot_copy') }}</div>
 </footer>
-{% block scripts %}{% endblock %}
-</body>
-</html>
+
+<button type="button" class="fab chatcs" id="csBtn" aria-label="{{ t('chat_penjual') }}" aria-haspopup="true" aria-expanded="false" aria-controls="csBubble" title="{{ t('chat_penjual') }}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-linecap="round" stroke-width="2.6"/></svg></button>
+<nav class="csbubble" id="csBubble" aria-label="{{ t('chat_penjual') }}" aria-hidden="true">
+  <a class="csopt wa" href="https://wa.me/{{ cs_whatsapp }}?text=Halo%20Kak%2C%20saya%20mau%20tanya%20produk%20di%20Excellent%20Store." target="_blank" rel="noopener"><span class="csico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1z"/></svg></span>WhatsApp</a>
+  <a class="csopt tg" href="https://t.me/{{ cs_telegram }}?text=Halo%20Kak%2C%20saya%20mau%20tanya%20produk%20di%20Excellent%20Store." target="_blank" rel="noopener"><span class="csico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18 6.9c.4-.3-.1-.5-.6-.2L6.9 13.2 2.3 11.8c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.4 1z"/></svg></span>Telegram</a>
+</nav>
+<button class="fab asisten" onclick="bukaAsisten()" aria-label="Asisten Toko">🐱</button>
+<section id="panelAsisten" class="asisten-panel" aria-hidden="true" role="dialog" aria-label="Asisten Toko Otong">
+  <header><span class="cat">🐱</span><div><b>Otong</b><small>Asisten Excellent Store · online</small></div>
+    <button id="asistenExpandBtn" onclick="toggleAsistenFullscreen()" aria-label="Perbesar layar penuh" title="Layar penuh">⛶</button>
+    <button onclick="tutupAsisten()" aria-label="Tutup">✕</button></header>
+  <div id="chatBox" class="chatbox"></div>
+  <div class="chips">
+    <button onclick="tanya('cara beli')">Cara beli</button>
+    <button onclick="tanya('cara daftar')">Cara daftar</button>
+    <button onclick="tanya('cek stok')">Cek stok</button>
+    <button onclick="tanya('pembayaran')">Pembayaran</button>
+    <button onclick="tanya('garansi')">Garansi</button>
+    <button onclick="tanya('produk saya')">Produk saya</button>
+  </div>
+  <form id="chatForm"><input id="chatInput" aria-label="Tulis pertanyaan untuk asisten" placeholder="Tanya soal produk, stok, cara beli…" autocomplete="off"><button>➤</button></form>
+</section>
+
+<nav class="bottomnav" aria-label="Navigasi utama">
+  <a href="/" class="{{ 'on' if request.path == '/' }}"><span>🏠</span>{{ t('beranda') }}</a>
+  <a href="/belanja" class="{{ 'on' if request.path == '/belanja' }}"><span>🛍</span>{{ t('belanja') }}{% if cart_n %}<em>{{ cart_n }}</em>{% endif %}</a>
+  <a href="/profil?tab=pesanan" class="{{ 'on' if request.path.startswith('/pesanan') or request.args.get('tab') == 'pesanan' }}"><span>🧾</span>{{ t('pesanan') }}</a>
+  <a href="/profil" id="bottomProfil" aria-haspopup="true" class="{{ 'on' if request.path == '/profil' and request.args.get('tab') == 'pengaturan' }}"><span>👤</span>{{ t('profil') }}</a>
+</nav>
+<div id="toast"></div>
+<div class="batalmodal" id="batalModal" hidden role="dialog" aria-modal="true" aria-labelledby="batalTitle">
+  <div class="batalcard">
+    <div class="batalico" aria-hidden="true">!</div>
+    <h2 id="batalTitle">Batalkan pesanan?</h2>
+    <p id="batalText">Stok akan dilepas kembali.</p>
+    <div class="batalbtns">
+      <button type="button" class="btn ghost big" id="batalTidak">Tidak, Kembali</button>
+      <button type="button" class="btn danger big" id="batalYa">Ya, Batalkan</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+ var modal=document.getElementById('batalModal'), form=null;
+ function tutup(){modal.hidden=true;document.body.style.overflow='';form=null;}
+ document.querySelectorAll('form.batalform').forEach(function(f){
+  f.addEventListener('submit',function(e){
+   if(f.dataset.ok==='1')return;
+   e.preventDefault();form=f;
+   document.getElementById('batalText').textContent='Pesanan '+(f.dataset.invoice||'')+' akan dibatalkan dan stok dilepas kembali.';
+   modal.hidden=false;document.body.style.overflow='hidden';
+   document.getElementById('batalTidak').focus();
+  });
+ });
+ document.getElementById('batalTidak').addEventListener('click',tutup);
+ document.getElementById('batalYa').addEventListener('click',function(){
+  if(!form)return; var f=form; f.dataset.ok='1'; modal.hidden=true; document.body.style.overflow=''; f.requestSubmit?f.requestSubmit():f.submit();
+ });
+ modal.addEventListener('click',function(e){if(e.target===modal)tutup();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)tutup();});
+})();
+</script>
+
+<script src="{{ url_for('static', filename='app.js', v='20261219b9') }}"></script>
+{% block script %}{% endblock %}
+</body></html>

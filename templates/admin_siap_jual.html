@@ -1,0 +1,53 @@
+{% extends "admin_base.html" %}{% block title %}Produk Siap Jual{% endblock %}{% block heading %}✅ Produk Siap Jual{% endblock %}
+{% block content %}
+<p class="sub">Produk aktif yang tampil di web dan bot. Kurs {{ kurs|rupiah }}/USD.</p>
+<section class="formcard flush siapfilter">
+  <form class="supsearch" method="get">
+    <input name="q" value="{{ q }}" placeholder="Cari produk…" aria-label="Cari produk">
+    <select name="urut" aria-label="Urutkan">
+      {% for v,l in [('urutan','Urutan manual'),('harga','Harga'),('modal','Modal'),('untung','Untung'),('stok','Stok'),('terjual','Terjual'),('nama','Nama')] %}
+      <option value="{{ v }}" {{ 'selected' if urut == v }}>{{ l }}</option>{% endfor %}
+    </select>
+    <select name="arah" aria-label="Arah">
+      <option value="naik" {{ 'selected' if arah != 'turun' }}>Naik</option>
+      <option value="turun" {{ 'selected' if arah == 'turun' }}>Turun</option>
+    </select>
+    <button class="btn ghost">Filter</button>
+  </form>
+</section>
+{% for r in rows %}
+<section class="formcard flush siapcard">
+  <div class="siaphead">
+    {% if r.sp and r.sp.image_url %}<img class="suplogo" src="{{ r.sp.image_url }}" alt="" loading="lazy">{% endif %}
+    <div class="siapname"><b>{{ r.prod.name }}</b>
+      <div class="meta">Produk ke {{ r.sp.sort_order if r.sp else '-' }}{% if r.sp %} · supplier termurah {{ r.sp.supplier_slug }} ${{ '%.2f'|format(r.sp.price_usd) }}{% else %} · stok lokal{% endif %}</div>
+    </div>
+    <span class="badge {{ 'on' if r.status == 'siap' }}">{{ r.status }}</span>
+  </div>
+  <div class="siapstats">
+    <div><span>Harga</span><b>{{ r.harga|rupiah }}</b></div>
+    <div><span>Modal</span><b>{{ r.modal|rupiah }}</b></div>
+    <div><span>Untung</span><b>{{ r.untung|rupiah }}</b></div>
+    <div><span>Stok tampil</span><b>{{ r.stok }}</b></div>
+    <div><span>Terjual</span><b>{{ r.terjual }}</b></div>
+  </div>
+  {% if r.sp %}
+  <div class="siapactions">
+    <form method="post" class="siaporder"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="supplier_id" value="{{ r.sp.supplier_id }}">
+      <input type="hidden" name="supplier_slug" value="{{ r.sp.supplier_slug }}">
+      <button class="btn ghost" name="aksi" value="naik" title="Naikkan urutan" aria-label="Naikkan urutan">⬆</button>
+      <button class="btn ghost" name="aksi" value="turun" title="Turunkan urutan" aria-label="Turunkan urutan">⬇</button></form>
+    <a class="btn ghost" href="/excrilz/supplier?q={{ r.prod.name|urlencode }}">Edit cepat</a>
+    <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="aksi" value="nonaktif">
+      <input type="hidden" name="supplier_id" value="{{ r.sp.supplier_id }}">
+      <input type="hidden" name="supplier_slug" value="{{ r.sp.supplier_slug }}">
+      <button class="btn ghost">Nonaktifkan</button></form>
+  </div>
+  {% endif %}
+</section>
+{% else %}
+<section class="formcard flush"><p class="sub">Belum ada produk aktif. Aktifkan dari Sortir Produk Supplier.</p></section>
+{% endfor %}
+{% endblock %}

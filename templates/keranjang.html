@@ -1,30 +1,38 @@
-{% extends "base.html" %}
-{% block title %}Keranjang{% endblock %}
+{% extends "base.html" %}{% block title %}Keranjang{% endblock %}
 {% block content %}
-<h2 style="margin:16px 0">🛒 Keranjang</h2>
-{% if items %}
-<div class="rows">
-  {% for it in items %}
-  <div class="row">
-    <div class="nm"><b>{{ it.product.name }}</b><span>{{ it.product.price|rupiah }} × {{ it.qty }}</span></div>
-    <b style="color:var(--gold-lt)">{{ it.subtotal|rupiah }}</b>
-    <button class="iconbtn" onclick="hapus({{ it.product.id }})">🗑️</button>
+<a class="back" href="/">← Kembali ke katalog</a>
+<h1>🛒 Keranjang</h1>
+{% for it in items %}
+<div class="line cartline" id="line-{{ it.product.id }}">
+  <a href="/produk/{{ it.product.id }}" class="thumb sm" style="--c:{{ brand(it.product.name).color }}">{{ logo_produk(it.product) }}</a>
+  <div class="grow">
+    <a class="pname" href="/produk/{{ it.product.id }}">{{ it.product.name }}</a>
+    <div class="meta">{{ it.product.price|rupiah }} / item · stok {{ it.stok }}</div>
+    <div class="stepper">
+      <button type="button" onclick="ubahQty({{ it.product.id }}, -1)" aria-label="Kurangi">−</button>
+      <input id="qty-{{ it.product.id }}" type="number" value="{{ it.qty }}" min="0" max="{{ it.stok }}" inputmode="numeric"
+             onchange="setQty({{ it.product.id }}, this.value)">
+      <button type="button" onclick="ubahQty({{ it.product.id }}, 1)" aria-label="Tambah">＋</button>
+    </div>
   </div>
-  {% endfor %}
+  <div class="cartprice"><b id="sub-{{ it.product.id }}">{{ it.subtotal|rupiah }}</b>
+    <button class="btn ghost sm" onclick="hapus({{ it.product.id }})">🗑 Hapus</button></div>
 </div>
-<div class="totalbar"><span>Total</span><span>{{ total|rupiah }}</span></div>
-<a class="btn block" href="{{ url_for('checkout') }}">Lanjut ke Pembayaran ➡️</a>
 {% else %}
-<p style="color:var(--muted);margin:20px 0">Keranjang masih kosong. Yuk pilih produk dulu!</p>
-<a class="btn" href="{{ url_for('index') }}">⬅️ Lihat Katalog</a>
+<section class="formcard center">
+  <div style="font-size:52px">🛒</div>
+  <h2>Keranjang masih kosong</h2>
+  <p class="sub">Pilih produk, ketuk Beli Sekarang untuk langsung checkout, atau masukkan ke keranjang dulu.</p>
+  <a class="btn gold big" href="/">Lihat Produk</a>
+</section>
+{% endfor %}
+{% if items %}
+<div class="summary">
+  <div class="row spread"><span>Subtotal ({{ items|sum(attribute='qty') }} item)</span><b id="cartTotal">{{ total|rupiah }}</b></div>
+  <p class="sub">Nominal bayar ditambah kode unik kecil saat checkout agar pembayaran terdeteksi otomatis.</p>
+  <a class="btn gold big full" href="/checkout">Checkout Sekarang</a>
+  <a class="btn ghost full" href="/">Lanjut Belanja</a>
+  <p class="sub">Checkout wajib daftar/masuk dulu, produk terkirim ke Profil &gt; Produk Saya.</p>
+</div>
 {% endif %}
-{% endblock %}
-{% block scripts %}
-<script>
-async function hapus(pid){
-  const fd = new FormData(); fd.append('pid', pid);
-  await fetch("{{ url_for('k_hapus') }}", {method:'POST', body:fd});
-  location.reload();
-}
-</script>
 {% endblock %}

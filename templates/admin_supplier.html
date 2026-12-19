@@ -1,0 +1,101 @@
+{% extends "admin_base.html" %}{% block title %}Produk Supplier{% endblock %}{% block heading %}🏭 Produk Supplier ProdSeller{% endblock %}
+{% block content %}
+<section class="formcard flush">
+  <div class="row"><div class="grow">
+    <b>Sinkron katalog supplier</b>
+    <p class="sub">Kurs USD {{ kurs|rupiah }}.
+      {% if last_sync %}Terakhir sinkron {{ last_sync[:16]|replace('T',' ') }} UTC.{% endif %}
+      {% if not configured %}API key belum diisi — isi lewat excmenu &gt; Web Toko &gt; Configuration.{% endif %}</p>
+  </div>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="aksi" value="sinkron">
+    <button class="btn gold">🔄 Sinkron Sekarang</button></form></div>
+  <form class="supsearch" method="get">
+    <input name="q" value="{{ q }}" placeholder="Cari produk supplier…" aria-label="Cari produk supplier">
+    <select name="f" aria-label="Filter">
+      <option value="" {{ 'selected' if not f }}>Semua</option>
+      <option value="aktif" {{ 'selected' if f == 'aktif' }}>Aktif dijual</option>
+      <option value="nonaktif" {{ 'selected' if f == 'nonaktif' }}>Nonaktif</option>
+      <option value="email" {{ 'selected' if f == 'email' }}>Aktivasi email</option>
+      <option value="habis" {{ 'selected' if f == 'habis' }}>Stok habis</option>
+    </select>
+    <button class="btn ghost">Filter</button>
+  </form>
+</section>
+{% for r in rows %}{% set sp = r.sp %}
+<details class="formcard flush suppliercard">
+  <summary>
+    {% if sp.image_url %}<img class="suplogo" src="{{ sp.image_url }}" alt="" loading="lazy">{% endif %}
+    <span class="grow"><b>{{ sp.name }}</b>
+      <span class="meta">· {{ sp.supplier_slug }} · ${{ '%.2f'|format(sp.price_usd) }} → {{ r.harga|rupiah }}
+      · stok {{ sp.stock if sp.stock is not none else ('ada' if sp.in_stock else 'habis') }}</span></span>
+    <span class="badge {{ 'on' if sp.enabled }}">{{ 'Aktif' if sp.enabled else 'Nonaktif' }}</span>
+    <span aria-hidden="true">▾</span>
+  </summary>
+  <div class="supbody">
+    <div class="meta">Modal {{ r.modal|rupiah }} · terjual supplier {{ sp.sold }}
+      {% if sp.requires_email %}· aktivasi email pembeli{% endif %}</div>
+    <form method="post" class="supform">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="supplier_id" value="{{ sp.supplier_id }}">
+      <input type="hidden" name="supplier_slug" value="{{ sp.supplier_slug }}">
+      <label class="checkrow"><input type="checkbox" name="enabled" value="1" {{ 'checked' if sp.enabled }}> Jual produk ini di toko</label>
+      <div class="supgrid">
+        <div><label>Kode produk (invoice INV-EXC-YYYYMMDD-KODE-0000)</label>
+          <input name="product_code" maxlength="10" value="{{ sp.product_code }}" placeholder="cth PRD"></div>
+        <div><label>Harga jual (Rp) — untung otomatis {{ r.untung|rupiah }}</label>
+          <input name="harga_jual" type="number" min="0" value="{{ r.harga }}"></div>
+        <div><label>Harga coret</label>
+          <select name="coret_mode">
+            <option value="persen" {{ 'selected' if sp.coret_mode == 'persen' }}>Persen % di atas harga jual</option>
+            <option value="harga" {{ 'selected' if sp.coret_mode != 'persen' }}>Harga langsung (Rp)</option>
+          </select>
+          <input name="coret_value" type="number" step="any" min="0" value="{{ sp.coret_value if sp.coret_value else sp.price_coret }}"></div>
+        <div><label>Stok tampil (maks stok asli {{ sp.stock if sp.stock is not none else 'ada' }} &amp; saldo)</label>
+          <input name="stock_value" type="number" min="0" value="{{ sp.stock_value }}"></div>
+        <div><label>Produk ke (otomatis berikutnya: {{ produk_ke }})</label>
+          <input name="sort_order" type="number" min="0" value="{{ sp.sort_order if sp.sort_order else produk_ke }}"></div>
+      </div>
+      <div class="suppreview">
+        <span>Pratinjau kartu toko:</span>
+        {% if sp.price_coret > r.harga %}<s>{{ sp.price_coret|rupiah }}</s>
+        <span class="badge diskon">-{{ r.diskon }}%</span>{% endif %}
+        <b>{{ r.harga|rupiah }}</b>
+        <span class="meta">untung {{ r.untung|rupiah }} · stok tampil {{ r.stok_tampil }}{{ '+' if sp.stock_mode == 'cap' and sp.stock is not none and sp.stock > sp.stock_value }}</span>
+      </div>
+      <div><label>Deskripsi produk (kosongkan = pakai deskripsi supplier)</label>
+        <textarea name="description_custom" rows="4">{{ sp.description_custom }}</textarea></div>
+      <div class="supgrid">
+        <div><label>Template panduan</label>
+          <select name="guide_template">
+            <option value="auto" {{ 'selected' if sp.guide_template == 'auto' }}>Otomatis sesuai jenis</option>
+            <option value="akun" {{ 'selected' if sp.guide_template == 'akun' }}>Akun login</option>
+            <option value="key" {{ 'selected' if sp.guide_template == 'key' }}>Key / redeem</option>
+            <option value="email" {{ 'selected' if sp.guide_template == 'email' }}>Aktivasi email</option>
+            <option value="sharing" {{ 'selected' if sp.guide_template == 'sharing' }}>Sharing / family</option>
+          </select></div>
+      </div>
+      <div><label>Panduan custom (kosongkan = pakai template)</label>
+        <textarea name="guide_custom" rows="4">{{ sp.guide_custom }}</textarea></div>
+      {% if sp.description %}<div class="meta">Deskripsi supplier: {{ sp.description }}
+        <button class="btn ghost sm" type="button" data-copy-desc="{{ sp.description }}">📋 Salin Deskripsi</button></div>{% endif %}
+      {% if sp.description_custom %}<div class="meta">Deskripsi toko:
+        <button class="btn ghost sm" type="button" data-copy-desc="{{ sp.description_custom }}">📋 Salin Deskripsi Toko</button></div>{% endif %}
+      <button class="btn gold">Simpan</button>
+    </form>
+  </div>
+</details>
+{% else %}
+<section class="formcard flush"><p class="sub">Tidak ada produk supplier yang cocok. Sinkron dulu atau ubah filter.</p></section>
+{% endfor %}
+{% endblock %}
+
+<script>
+document.querySelectorAll('[data-copy-desc]').forEach(b=>b.addEventListener('click',async()=>{
+  const teks=b.getAttribute('data-copy-desc');
+  try{await navigator.clipboard.writeText(teks);}catch(e){
+    const t=document.createElement('textarea');t.value=teks;document.body.appendChild(t);
+    t.select();document.execCommand('copy');t.remove();}
+  b.textContent='✓ Tersalin'; setTimeout(()=>b.textContent='📋 Salin Deskripsi',1600);
+}));
+</script>

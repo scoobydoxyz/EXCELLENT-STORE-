@@ -1,42 +1,62 @@
-{% extends "base.html" %}
-{% block title %}{{ p.name }}{% endblock %}
+{% extends "base.html" %}{% block title %}{{ p.name }}{% endblock %}
 {% block content %}
-<div style="margin:14px 0"><a href="{{ url_for('index') }}">⬅️ Kembali</a></div>
-<div class="detail">
-  <div class="thumb">{{ p.name[0] }}</div>
-  <div class="buybox">
-    <h2>{{ p.name }}</h2>
-    {% if p.category %}<p style="color:var(--muted);font-size:13px">{{ p.category.name }}</p>{% endif %}
-    <div class="price">{{ p.price|rupiah }}</div>
-    <p style="font-size:13px;color:var(--muted)">
-      {% if stok>0 %}Stok tersedia: <b style="color:var(--green)">{{ stok }}</b>
-      {% else %}<b style="color:var(--red)">Stok habis</b>{% endif %}
-    </p>
-    {% if p.description %}<p style="margin:10px 0">{{ p.description }}</p>{% endif %}
-    <form id="addform">
-      <div class="qty">
-        <button type="button" onclick="chg(-1)">−</button>
-        <b id="qv">1</b>
-        <button type="button" onclick="chg(1)">+</button>
+<a class="back" href="/">← Kembali ke katalog</a>
+<section class="detail">
+  <div class="thumb big" style="--c:{{ brand(p.name).color }}">{{ logo_produk(p) }}<span class="auto">⚡ Auto</span></div>
+  <div>
+    <h1>{{ p.name }}</h1>
+    <div class="meta">Excellent Store ✓ · {{ 'Stok ' ~ stok_p if stok_p else 'Stok habis' }} · Pengiriman otomatis</div>
+    <div class="pricebig">{{ p.price|rupiah }}</div>
+    <span class="garansi">🛡 Garansi Penuh selama masa aktif</span>
+    {% if p.description %}<p class="desc">{{ p.description }}</p>{% endif %}
+    {% if stok_p %}
+    <div class="qtyrow">
+      <span>Jumlah</span>
+      <div class="stepper">
+        <button type="button" onclick="stepQty(-1)" aria-label="Kurangi">−</button>
+        <input id="qty" type="number" value="1" min="1" max="{{ stok_p }}" inputmode="numeric">
+        <button type="button" onclick="stepQty(1)" aria-label="Tambah">＋</button>
       </div>
-      <button class="btn block" type="submit" {% if stok==0 %}disabled{% endif %}>🛒 Tambah ke Keranjang</button>
-    </form>
-    <div id="msg" class="alert" style="display:none"></div>
-    <a class="btn ghost block mt" href="{{ url_for('keranjang') }}">Lihat Keranjang</a>
+      <span class="meta">stok {{ stok_p }}</span>
+    </div>
+    <div class="buyrow">
+      <button class="btn ghost big" onclick="tambah({{ p.id }}, this, qtyVal())">🛒 Tambah Keranjang</button>
+      <button class="btn gold big" onclick="beliSekarang({{ p.id }})">Beli Sekarang</button>
+    </div>
+    {% else %}
+    <button class="btn big full" disabled>Stok Habis</button>
+    <p class="sub">Stok sedang kosong, tanya penjual untuk restock.</p>
+    {% endif %}
+    <div class="trust mini-trust">
+      <div><b>⚡ Kirim Otomatis</b><p>Ke Profil &gt; Produk Saya sesudah bayar terdeteksi.</p></div>
+      <div><b>🛡 Garansi Penuh</b><p>Bermasalah selama masa aktif diganti baru.</p></div>
+      <div><b>💳 QRIS / EWALLET/BANK</b><p>Nominal unik, berlaku 15 menit.</p></div>
+    </div>
+    <div class="tabs">
+      <details open><summary>Spesifikasi</summary><p>Produk digital {{ p.name }} · stok {{ stok_p }} · pengiriman otomatis ke Profil &gt; Produk Saya setelah pembayaran terdeteksi · garansi penuh selama masa aktif.</p></details>
+      <details><summary>Cara Aktivasi / Login</summary><p>Detail akun muncul di Profil &gt; Produk Saya. Ikuti petunjuk di detail produk; jangan ganti email/password kecuali diarahkan.</p></details>
+      <details><summary>Garansi & Refund</summary><p>Garansi penuh selama masa aktif: bermasalah diganti baru. Klaim lewat Chat Penjual.</p></details>
+    </div>
   </div>
+</section>
+{% if stok_p %}
+<div class="stickybuy">
+  <div><b>{{ p.price|rupiah }}</b><small>Stok {{ stok_p }}</small></div>
+  <button class="btn ghost" onclick="tambah({{ p.id }}, this, qtyVal())">🛒 Keranjang</button>
+  <button class="btn gold" onclick="beliSekarang({{ p.id }})">Beli Sekarang</button>
 </div>
-{% endblock %}
-{% block scripts %}
-<script>
-let qv = 1, stok = {{ stok }};
-function chg(d){ qv = Math.max(1, Math.min(stok||1, qv+d)); document.getElementById('qv').textContent = qv; }
-document.getElementById('addform').addEventListener('submit', async e => {
-  e.preventDefault();
-  const fd = new FormData(); fd.append('pid', {{ p.id }}); fd.append('qty', qv);
-  const r = await fetch("{{ url_for('k_tambah') }}", {method:'POST', body:fd});
-  const j = await r.json();
-  const m = document.getElementById('msg'); m.style.display='block';
-  m.textContent = j.ok ? '✅ Ditambahkan ke keranjang!' : ('❌ ' + (j.error||'gagal'));
-});
-</script>
+{% endif %}
+{% if terkait %}
+<h2 class="sect">Produk Terkait</h2>
+<div class="grid">{% for x in terkait %}
+  <article class="card"><a href="/produk/{{ x.id }}" class="thumb" style="--c:{{ brand(x.name).color }}">{{ logo_produk(x) }}<span class="auto">⚡ Auto</span></a>
+  <div class="cardbody"><a class="pname" href="/produk/{{ x.id }}">{{ x.name }}</a>
+  <div class="pricerow"><b>{{ x.price|rupiah }}</b></div>
+  <div class="meta">Stok {{ stok[x.id] }}</div>
+  {% if stok[x.id] %}<div class="cardbtns"><a class="btn gold" href="/beli/{{ x.id }}">Beli Sekarang</a>
+  <button class="btn ghost" onclick="tambah({{ x.id }}, this)">🛒 Keranjang</button></div>
+  {% else %}<button class="btn full" disabled>Stok Habis</button>{% endif %}
+  </div></article>
+{% endfor %}</div>
+{% endif %}
 {% endblock %}

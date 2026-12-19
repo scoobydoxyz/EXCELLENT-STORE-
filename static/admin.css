@@ -1,0 +1,134 @@
+/* Panel admin Excellent Store: sidebar sendiri, tanpa chrome pembeli. */
+.adminbody{display:flex;min-height:100dvh}
+.adminside{width:228px;flex:0 0 228px;background:var(--surface);
+  border-right:1px solid var(--border);padding:16px 12px;
+  position:sticky;top:0;height:100dvh;overflow:auto}
+.adminbrand{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.adminbrand small{display:block;color:var(--muted)}
+.adminbrand.center{justify-content:center}
+.adminside nav{display:grid;gap:4px}
+.adminside nav a{padding:10px 12px;border-radius:12px;color:var(--text);
+  font-weight:700;min-height:42px;display:flex;align-items:center}
+.adminside nav a.on,.adminside nav a:hover{background:var(--surface2,#222);color:var(--gold)}
+.adminmain{flex:1;min-width:0;padding:14px 18px 40px;max-width:1100px}
+.admintop{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.admintop .iconbtn{display:none}
+.adminstats{grid-template-columns:repeat(4,1fr)}
+.admintable{display:grid;gap:8px}
+.athead,.atrow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;
+  gap:10px;align-items:center;background:var(--surface);
+  border:1px solid var(--border);border-radius:14px;padding:11px 14px}
+.athead{font-weight:800;color:var(--muted);background:transparent;border:0}
+.btn.sm{padding:6px 10px;min-height:36px}
+.loginbody{align-items:center;justify-content:center}
+.adminlogin{width:min(92vw,380px);background:var(--surface);
+  border:1px solid var(--border);border-radius:20px;padding:24px}
+.adminlogin label{display:block;margin:12px 0 5px;font-weight:700}
+.adminlogin input{width:100%;padding:11px 12px;border-radius:12px;
+  border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.adminlogin .btn{margin-top:16px}
+.center{text-align:center}
+.suplogo{width:52px;height:52px;object-fit:cover;border-radius:12px}
+.badge{border:1px solid var(--border);border-radius:99px;padding:4px 10px;
+  font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+.badge.on{color:#3ddc84;border-color:#3ddc84}
+.badge.diskon{color:#fff;background:#d71920;border-color:#d71920}
+.supform{margin-top:12px}
+.checkrow{display:flex;gap:8px;align-items:center;font-weight:800;min-height:42px}
+.supgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0}
+.supgrid label{display:block;font-weight:700;margin-bottom:5px}
+.supgrid select,.supgrid input{width:100%;padding:9px 10px;border-radius:10px;
+  border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:6px}
+.suppreview{display:flex;gap:9px;align-items:center;flex-wrap:wrap;
+  background:var(--bg);border:1px dashed var(--border);border-radius:12px;
+  padding:10px 12px;margin:10px 0}
+@media(max-width:820px){
+  .adminside{position:fixed;left:0;top:0;z-index:60;transform:translateX(-105%);
+    transition:transform .2s}
+  .adminside.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  .admintop .iconbtn{display:block}
+  .adminmain{padding:12px 12px 40px}
+  .adminstats{grid-template-columns:1fr 1fr}
+  .athead{display:none}
+  .atrow{grid-template-columns:1fr 1fr}
+  .supgrid{grid-template-columns:1fr 1fr}
+}
+.backbtn{font-weight:800}
+details.suppliercard{padding:0}
+details.suppliercard>summary{list-style:none;cursor:pointer;padding:11px 14px;
+  display:flex;gap:10px;align-items:center;min-height:56px}
+details.suppliercard>summary::-webkit-details-marker{display:none}
+details.suppliercard .supbody{padding:0 14px 14px}
+.supsearch{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.supsearch input,.supsearch select{padding:9px 11px;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.warnbox{background:#3a2403;border:1px solid #f5c518;color:#ffd75e;
+  border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:700}
+.adminnavlabel{color:var(--muted);font-size:12px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.06em;margin:12px 12px 4px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
+.statcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}
+.statcard span{color:var(--muted);font-size:13px;font-weight:700}
+.statcard b{display:block;font-size:24px;margin:4px 0}
+.statcard small{color:var(--muted)}
+.statcard.gold{border-color:#f5c518;background:linear-gradient(160deg,#2a2103,var(--surface))}
+.shortcutgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.shortcutgrid .btn{text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center}
+.adminoverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
+.adminoverlay.show{display:block}
+.drawerclose{display:none;margin:10px 12px 0;min-height:44px;font-weight:800}
+@media (max-width:860px){.drawerclose{display:block}.adminside{z-index:50}}
+.balancecard{grid-column:span 2}
+.balancebig{font-size:40px!important;line-height:1.1;color:#ffd75e}
+.balwarn{margin-top:10px;background:#3a2403;border:1px solid #f5c518;color:#ffd75e;
+  border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
+.balactions{margin-top:12px}
+.balactions .btn{min-height:46px;width:100%}
+@media (max-width:640px){.balancecard{grid-column:span 1}.balancebig{font-size:34px!important}}
+@media (max-width:640px){
+  .statgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .balancecard{grid-column:1/-1}
+  .shortcutgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .shortcutgrid .btn{font-size:14px;padding:10px 6px}
+  .statcard{padding:12px}
+  .statcard b{font-size:20px}
+}
+details.suppliercard{border:1px solid var(--border);border-radius:14px;
+  background:var(--surface);margin:8px 0;overflow:hidden}
+details.suppliercard>summary img{width:40px;height:40px;object-fit:contain;
+  border-radius:10px;background:#fff;flex:0 0 40px}
+.supinfo{flex:1;min-width:0}
+.supinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.supinfo small{color:var(--muted)}
+.suplogo{width:40px!important;height:40px!important;object-fit:contain;
+  border-radius:10px;background:#fff;flex:0 0 40px}
+details.suppliercard>summary .grow{flex:1;min-width:0}
+details.suppliercard>summary .meta{color:var(--muted);font-size:13px}
+
+/* Produk Siap Jual: kartu lebar penuh, teks horizontal, tidak terjepit tombol */
+.siapcard{width:100%;max-width:none;box-sizing:border-box;padding:16px;margin:0 0 12px}
+.siaphead{display:flex;gap:12px;align-items:flex-start;width:100%}
+.siapname{flex:1 1 auto;min-width:0}
+.siapname b{display:block;font-size:16px;line-height:1.35;overflow-wrap:break-word;word-break:normal}
+.siapname .meta{margin-top:3px;line-height:1.45;overflow-wrap:break-word}
+.siaphead .badge{flex:0 0 auto;margin-top:2px}
+.siapstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.siapstats>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:9px 10px;min-width:0}
+.siapstats span{display:block;color:var(--muted);font-size:11.5px;font-weight:700;white-space:nowrap}
+.siapstats b{display:block;margin-top:2px;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.siapactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.siapactions form{margin:0}
+.siapactions .btn{min-height:42px;white-space:nowrap}
+.siaporder{display:flex;gap:8px}
+.siaporder .btn{min-width:46px}
+.siapfilter .supsearch{margin:0}
+.siapfilter .supsearch input{flex:1 1 180px;min-width:0}
+@media(max-width:640px){
+  .siapcard{padding:14px 12px}
+  .siapstats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .siapstats>div:nth-child(4),.siapstats>div:nth-child(5){grid-column:span 1}
+  .siapactions .btn{padding-left:12px;padding-right:12px}
+  .siapfilter .supsearch>*{flex:1 1 42%}
+  .siapfilter .supsearch input{flex-basis:100%}
+}
+@media(max-width:380px){.siapstats{grid-template-columns:repeat(2,minmax(0,1fr))}}

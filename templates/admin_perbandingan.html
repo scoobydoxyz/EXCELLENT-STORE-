@@ -1,0 +1,21 @@
+{% extends "admin_base.html" %}{% block title %}Perbandingan Harga{% endblock %}{% block heading %}⚖️ Perbandingan Harga Supplier{% endblock %}
+{% block content %}
+<p class="sub">Produk yang sama dari beberapa supplier. Saat order lunas, sistem otomatis memilih supplier termurah yang stoknya ada dan saldonya cukup, lalu fallback ke berikutnya bila gagal.</p>
+{% for r in rows %}
+<section class="formcard flush">
+  <b>{{ r.nama }}</b>
+  <div class="admintable" style="margin-top:8px">
+    {% for sp in r.daftar %}
+    <div class="atrow">
+      <span>{{ sp.supplier_slug }}{% if sp.supplier_slug == r.termurah %} <span class="badge on">termurah</span>{% endif %}</span>
+      <span>${{ '%.2f'|format(sp.price_usd) }}</span>
+      <span>stok {{ sp.stock if sp.stock is not none else ('ada' if sp.in_stock else 'habis') }}</span>
+      <span>{{ 'dijual' if sp.enabled else 'nonaktif' }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="formcard flush"><p class="sub">Belum ada produk yang sama antar supplier. Tambah supplier kedua lalu sinkron katalognya.</p></section>
+{% endfor %}
+{% endblock %}
